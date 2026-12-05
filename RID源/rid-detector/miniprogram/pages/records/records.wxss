@@ -1,0 +1,152 @@
+/* pages/records/records.wxss */
+.page {
+  padding: 24rpx;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.title {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #2C2C2A;
+}
+
+.today {
+  font-size: 24rpx;
+  color: #0F6E56;
+  background: #EAF3DE;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+.clear {
+  font-size: 26rpx;
+  color: #888780;
+}
+
+.head-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.export {
+  font-size: 26rpx;
+  color: #0F6E56;
+  font-weight: 500;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.card:active {
+  background: #F5F6F3;
+}
+
+.card.hot {
+  border-left: 6rpx solid #E24B4A;
+}
+
+.card.wl {
+  /* 与超限记录视觉一致: 左边框 + 整体绿色调 (不报警=不警示) */
+  border-left: 6rpx solid #0F6E56;
+  background: #F0F8F1;
+}
+.card.wl .model {
+  color: #0F6E56;
+}
+.card.wl .alt {
+  color: #0F6E56;
+}
+.card.wl .card-line.dim {
+  color: #6E8079;
+}
+.card.wl.hot {
+  /* 白名单优先于超限: 即使超高也不报警、不红色高亮 */
+  border-left-color: #0F6E56;
+  background: #F0F8F1;
+}
+.card.wl.hot .model,
+.card.wl.hot .alt {
+  color: #0F6E56;
+}
+
+.card-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.model {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #2C2C2A;
+}
+
+.card.hot .model {
+  color: #A32D2D;
+}
+
+.alt {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #0F6E56;
+}
+
+.card.hot .alt {
+  color: #E24B4A;
+}
+
+.card-line {
+  font-size: 24rpx;
+  color: #444441;
+  margin-top: 6rpx;
+  word-break: break-all;
+}
+
+.card-line.dim {
+  color: #888780;
+}
+
+.card-tip {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #E24B4A;
+  font-weight: 500;
+}
+
+/* 白名单: 整卡绿框 + 型号绿色 基础上, 在 SN 行加"白名单"三字标签 */
+.wl-tag {
+  display: inline-block;
+  margin-left: 12rpx;
+  font-size: 20rpx;
+  color: #FFFFFF;
+  background: #0F6E56;
+  border-radius: 6rpx;
+  padding: 2rpx 12rpx;
+  vertical-align: middle;
+}
+
+.empty {
+  text-align: center;
+  color: #B4B2A9;
+  font-size: 28rpx;
+  padding: 120rpx 40rpx;
+}
+
+.empty .sub {
+  display: block;
+  font-size: 24rpx;
+  color: #B4B2A9;
+  margin-top: 16rpx;
+}

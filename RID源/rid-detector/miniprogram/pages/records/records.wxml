@@ -1,0 +1,29 @@
+<!-- pages/records/records.wxml - 过往侦测记录 -->
+<view class="page">
+  <view class="head">
+    <text class="title">过往侦测记录 · {{count}} 条</text>
+    <text class="today">今日 {{todayCount}} 条</text>
+    <view class="head-actions">
+      <text class="export" wx:if="{{count > 0}}" bindtap="onExport">导出</text>
+      <text class="clear" wx:if="{{count > 0}}" bindtap="onClear">清空</text>
+    </view>
+  </view>
+
+  <view wx:if="{{count > 0}}" class="list">
+    <view wx:for="{{records}}" wx:key="key" class="card {{item.hot ? 'hot' : ''}} {{item.wl ? 'wl' : ''}}" bindtap="onTapCard" data-key="{{item.key}}">
+      <view class="card-main">
+        <text class="model">{{item.model}}</text>
+        <text class="alt">{{item.maxAltStr}}</text>
+      </view>
+      <view class="card-line">SN: {{item.id}} <text wx:if="{{item.wl}}" class="wl-tag">白名单</text></view>
+      <view class="card-line">飞手: {{item.op}}</view>
+      <view class="card-line dim">首次: {{item.time}} · 结束: {{item.endTime}}</view>
+      <view class="card-tip" wx:if="{{item.hot && !item.wl}}">⚠ 超高 (>120m)</view>
+    </view>
+  </view>
+
+  <view wx:else class="empty">
+    <text>暂无侦测记录</text>
+    <text class="sub">连接设备侦测后, 离线目标会自动存入记录</text>
+  </view>
+</view>

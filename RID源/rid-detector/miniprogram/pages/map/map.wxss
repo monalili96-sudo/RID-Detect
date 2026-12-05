@@ -1,0 +1,465 @@
+/* pages/map/map.wxss */
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 地图 2/3 */
+.map-wrap {
+  position: relative;
+  height: 64vh;
+  flex-shrink: 0;
+}
+
+.map-wrap {
+  position: relative;
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+}
+
+.conn {
+  position: absolute;
+  top: 20rpx;
+  left: 20rpx;
+  background: rgba(44, 44, 42, 0.75);
+  color: #ffffff;
+  font-size: 22rpx;
+  padding: 8rpx 24rpx;
+  border-radius: 999rpx;
+  z-index: 10;
+}
+
+.conn.on {
+  background: rgba(15, 110, 86, 0.85);
+}
+
+/* 我的位置按钮: 十字准星 + 中心点 */
+.locate-btn {
+  position: absolute;
+  right: 24rpx;
+  bottom: 32rpx;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.locate-btn::before,
+.locate-btn::after {
+  content: '';
+  position: absolute;
+  background: #0F6E56;
+}
+
+.locate-btn::before {
+  width: 4rpx;
+  height: 44rpx;
+}
+
+.locate-btn::after {
+  width: 44rpx;
+  height: 4rpx;
+}
+
+.locate-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: #0F6E56;
+  z-index: 1;
+}
+
+/* 在线无人机数量统计(左下角) */
+.drone-count {
+  position: absolute;
+  left: 24rpx;
+  bottom: 32rpx;
+  background: rgba(44, 44, 42, 0.78);
+  border-radius: 999rpx;
+  padding: 10rpx 26rpx;
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  z-index: 10;
+}
+
+.dc-num {
+  font-size: 36rpx;
+  font-weight: 500;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.dc-label {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* 底部 1/3 实时数据 */
+.panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-top: 1rpx solid #EEEEEE;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 24rpx;
+  border-bottom: 1rpx solid #F1EFE8;
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #2C2C2A;
+}
+
+.panel-tip {
+  font-size: 22rpx;
+  color: #0F6E56;
+  padding: 8rpx 16rpx;
+  border: 1rpx solid #BFD8CE;
+  border-radius: 999rpx;
+}
+
+.panel-tip.on {
+  background: #0F6E56;
+  color: #FFFFFF;
+}
+
+.panel-tip:active {
+  background: #EAF3DE;
+}
+
+.panel-tip.on:active {
+  background: #0A5340;
+}
+
+.panel-right {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+/* 模拟数据开关(仅开发/体验版) */
+.demo-switch {
+  font-size: 22rpx;
+  color: #888780;
+  background: #F1EFE8;
+  border-radius: 999rpx;
+  padding: 6rpx 20rpx;
+}
+
+.demo-switch.on {
+  color: #ffffff;
+  background: #0F6E56;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+}
+
+.item {
+  padding: 18rpx 8rpx;
+  border-bottom: 1rpx solid #F5F5F5;
+}
+
+.item.sel {
+  background: #E6F1FB;
+  border-left: 6rpx solid #185FA5;
+  border-radius: 8rpx;
+  padding-left: 16rpx;
+}
+
+.item.hot {
+  background: #FCEBEB;
+  border-left: 6rpx solid #E24B4A;
+  border-radius: 8rpx;
+  padding-left: 16rpx;
+}
+
+/* 白名单: 绿色左边框(与记录页 .card.wl 视觉一致) */
+.item.wl {
+  background: #F0F8F1;
+  border-left: 6rpx solid #0F6E56;
+  border-radius: 8rpx;
+  padding-left: 16rpx;
+}
+.item.wl .item-model {
+  color: #0F6E56;
+}
+
+.item-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 序列号徽标(蓝色主题, 与地图图标一致) */
+.seq-badge {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: #3B82F6;
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+/* 名字 + 白名单按钮 一行(按钮跟随名字, 不再绝对定位) */
+.item-name-row {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.item-model {
+  flex: 0 1 auto;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #2C2C2A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item.hot .item-model {
+  color: #A32D2D;
+}
+
+.item-alt {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #0F6E56;
+}
+
+.item.hot .item-alt {
+  color: #E24B4A;
+}
+
+.item-hot-tag {
+  font-size: 20rpx;
+  color: #FFFFFF;
+  background: #E24B4A;
+  border-radius: 6rpx;
+  padding: 2rpx 10rpx;
+  margin-right: 12rpx;
+}
+
+/* 白名单标签(绿色小框, 实时列表只标注不操作) */
+.item-wl-tag {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 20rpx;
+  color: #FFFFFF;
+  background: #0F6E56;
+  border-radius: 6rpx;
+  padding: 2rpx 10rpx;
+}
+
+.item-sub {
+  font-size: 22rpx;
+  color: #888780;
+  margin-top: 6rpx;
+}
+
+.item-sub.dim {
+  color: #B4B2A9;
+}
+
+.empty {
+  text-align: center;
+  color: #B4B2A9;
+  font-size: 26rpx;
+  padding: 60rpx 0;
+}
+
+/* ===== 点击图标后的操作面板 ===== */
+.action-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 100;
+}
+
+.action-sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background: #FFFFFF;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 36rpx 32rpx 40rpx;
+  z-index: 101;
+  animation: sheet-up 0.25s ease-out;
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.action-head {
+  text-align: center;
+  padding-bottom: 28rpx;
+  border-bottom: 1rpx solid #F1EFE8;
+}
+
+.action-title {
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #2C2C2A;
+}
+
+.action-sub {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #888780;
+}
+
+.action-btns {
+  display: flex;
+  justify-content: space-around;
+  padding: 36rpx 0 8rpx;
+}
+
+/* 单个操作按钮 */
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+  background: transparent;
+  padding: 0;
+  line-height: 1;
+  border: none;
+  border-radius: 0;
+  width: 200rpx;
+}
+
+.action-btn::after {
+  border: none;
+}
+
+/* 圆形图标底 */
+.btn-ico {
+  position: relative;
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.12);
+}
+
+.btn-label {
+  font-size: 26rpx;
+  color: #2C2C2A;
+}
+
+/* 导航图标: 蓝色圆底 + 白色斜箭头 */
+.ico-nav {
+  background: #2563EB;
+}
+
+.nav-tri {
+  width: 0;
+  height: 0;
+  border-top: 18rpx solid transparent;
+  border-bottom: 18rpx solid transparent;
+  border-left: 32rpx solid #FFFFFF;
+  transform: rotate(-45deg) translate(2rpx, 2rpx);
+}
+
+.nav-line {
+  position: absolute;
+  left: 26rpx;
+  top: 66rpx;
+  width: 4rpx;
+  height: 30rpx;
+  border-radius: 2rpx;
+  background: #FFFFFF;
+  transform: rotate(-45deg);
+  transform-origin: top center;
+}
+
+.nav-dot {
+  position: absolute;
+  left: 40rpx;
+  top: 78rpx;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+/* 分享图标: 绿色圆底 + 三点连线 */
+.ico-share {
+  background: #0F6E56;
+}
+
+.share-dot {
+  position: absolute;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+.share-dot.d1 { left: 24rpx; top: 48rpx; }
+.share-dot.d2 { right: 22rpx; top: 30rpx; }
+.share-dot.d3 { right: 22rpx; bottom: 30rpx; }
+
+.share-line {
+  position: absolute;
+  height: 4rpx;
+  width: 30rpx;
+  border-radius: 2rpx;
+  background: #FFFFFF;
+  transform-origin: left center;
+}
+
+.share-line.l1 {
+  left: 35rpx;
+  top: 54rpx;
+  transform: rotate(-30deg);
+}
+
+.share-line.l2 {
+  left: 35rpx;
+  top: 50rpx;
+  transform: rotate(30deg);
+}
+
+/* 取消按钮 */
+.action-cancel {
+  margin-top: 30rpx;
+  text-align: center;
+  padding: 20rpx 0;
+  background: #F5F6F7;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  color: #888780;
+}

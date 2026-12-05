@@ -1,0 +1,53 @@
+<!-- pages/record-detail/record-detail.wxml - 侦测记录详情 -->
+<view class="page">
+  <view wx:if="{{notFound}}" class="notfound">记录不存在或已清除</view>
+
+  <block wx:elif="{{d}}">
+    <view class="banner {{d.hot ? 'hot' : ''}}">
+      <text class="banner-model">{{d.model}}</text>
+      <text class="banner-tag" wx:if="{{d.hot}}">⚠ 超高 >120m</text>
+      <text class="banner-tag ok" wx:else>正常</text>
+    </view>
+
+    <!-- 白名单切换: 加入后不再报警(哪怕超高), 记录列表 SN 绿字显示 -->
+    <view class="wl-btn {{wlOn ? 'on' : ''}}" bindtap="onToggleWl">{{wlOn ? '✓ 已加入白名单 · 点击取消' : '+ 加入白名单'}}</view>
+
+    <view class="group">
+      <view class="row">
+        <text class="label">序列号 (SN)</text>
+        <view class="value-wrap">
+          <text class="value mono" selectable>{{d.id}}</text>
+          <text class="copy-btn" catchtap="onCopySn">复制</text>
+        </view>
+      </view>
+      <view class="row"><text class="label">MAC 地址</text><text class="value mono" selectable>{{d.mac}}</text></view>
+      <view class="row"><text class="label">来源</text><text class="value" selectable>{{d.src}}</text></view>
+      <view class="row"><text class="label">ID 类型</text><text class="value" selectable>{{d.idType}}</text></view>
+      <view class="row"><text class="label">机型形态</text><text class="value" selectable>{{d.uaType}}</text></view>
+    </view>
+
+    <view class="group-title">时间</view>
+    <view class="group">
+      <view class="row"><text class="label">首次发现</text><text class="value" selectable>{{d.firstSeen}}</text></view>
+      <view class="row"><text class="label">结束时间</text><text class="value" selectable>{{d.lastSeen}}</text></view>
+    </view>
+
+    <view class="group-title">飞行数据</view>
+    <view class="group">
+      <view class="row"><text class="label">最大高度</text><text class="value" selectable>{{d.maxAlt}}</text></view>
+      <view class="row"><text class="label">最后高度</text><text class="value" selectable>{{d.alt}}</text></view>
+      <view class="row"><text class="label">最后速度</text><text class="value" selectable>{{d.spd}}</text></view>
+      <view class="row"><text class="label">飞行距离</text><text class="value" selectable>{{d.dist}}</text></view>
+      <view class="row"><text class="label">飞行时长</text><text class="value" selectable>{{d.dur}}</text></view>
+      <view class="row"><text class="label">信号强度</text><text class="value" selectable>{{d.rssi}}</text></view>
+    </view>
+
+    <view class="group-title">位置 (WGS84)</view>
+    <view class="group">
+      <view class="row"><text class="label">最后纬度</text><text class="value mono" selectable>{{d.lat}}</text></view>
+      <view class="row"><text class="label">最后经度</text><text class="value mono" selectable>{{d.lon}}</text></view>
+      <view class="row"><text class="label">飞手纬度</text><text class="value mono" selectable>{{d.opLat}}</text></view>
+      <view class="row"><text class="label">飞手经度</text><text class="value mono" selectable>{{d.opLon}}</text></view>
+    </view>
+  </block>
+</view>

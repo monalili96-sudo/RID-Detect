@@ -1,0 +1,52 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 科技深蓝圆角底板 -->
+    <path android:pathData="M24,6 L84,6 Q102,6 102,24 L102,84 Q102,102 84,102 L24,102 Q6,102 6,84 L6,24 Q6,6 24,6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="12"
+                android:startY="12"
+                android:endX="96"
+                android:endY="96"
+                android:type="linear">
+                <item android:color="#0F172A" android:offset="0.0" />
+                <item android:color="#1E3A8A" android:offset="0.55" />
+                <item android:color="#0EA5E9" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- 雷达扫描外环 -->
+    <path
+        android:pathData="M54,18 A36,36 0 1,1 53.9,18 Z"
+        android:strokeWidth="2.2"
+        android:strokeColor="#5538BDF8" />
+    <path
+        android:pathData="M54,30 A24,24 0 1,1 53.9,30 Z"
+        android:strokeWidth="2.0"
+        android:strokeColor="#8838BDF8" />
+    <!-- 雷达扫描扇叶射线 -->
+    <path
+        android:pathData="M54,54 L79,29"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeColor="#38BDF8" />
+    <!-- 四旋翼无人机剪影 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,46 L60,46 L62,54 L60,62 L48,62 L46,54 Z" />
+    <!-- 四个机臂 -->
+    <path
+        android:pathData="M34,34 L48,48 M74,34 L60,48 M34,74 L48,60 M74,74 L60,60"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:strokeColor="#FFFFFF" />
+    <!-- 四个桨叶环 -->
+    <path android:pathData="M34,27 A7,7 0 1,1 33.9,27 Z" android:strokeWidth="2.4" android:strokeColor="#FBBF24" />
+    <path android:pathData="M74,27 A7,7 0 1,1 73.9,27 Z" android:strokeWidth="2.4" android:strokeColor="#FBBF24" />
+    <path android:pathData="M34,67 A7,7 0 1,1 33.9,67 Z" android:strokeWidth="2.4" android:strokeColor="#38BDF8" />
+    <path android:pathData="M74,67 A7,7 0 1,1 73.9,67 Z" android:strokeWidth="2.4" android:strokeColor="#38BDF8" />
+</vector>

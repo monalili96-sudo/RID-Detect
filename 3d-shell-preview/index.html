@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RID Detect 3D打印外壳设计器 v6 (前壳倒放焊接 · 机械卡槽免胶版)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #0e1117; color: #e2e8f0; display: flex;
+  }
+  #sidebar {
+    width: 416px; min-width: 360px; background: #161b24;
+    border-right: 1px solid #283040; display: flex; flex-direction: column; height: 100vh; z-index: 10;
+  }
+  .header { padding: 11px 14px; background: #1c222e; border-bottom: 1px solid #283040; }
+  .header h1 { font-size: 14.5px; font-weight: 600; color: #ff7e5f; }
+  .header p { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+  #status-bar { padding: 7px 14px; font-size: 11.5px; font-weight: 500; border-bottom: 1px solid #283040; line-height: 1.4; }
+  .status-ok { background: rgba(16, 185, 129, 0.14); color: #34d399; }
+  .status-warn { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+  .search-bar {
+    padding: 8px 12px 6px; background: #161b24; display: flex; gap: 6px; align-items: center;
+  }
+  .search-wrap { flex: 1; position: relative; display: flex; align-items: center; }
+  #param-search {
+    width: 100%; background: #0f131b; border: 1px solid #334155; color: #f8fafc;
+    border-radius: 6px; padding: 6px 26px 6px 10px; font-size: 12px; outline: none;
+  }
+  #param-search:focus { border-color: #ff7e5f; }
+  .search-clear {
+    position: absolute; right: 7px; background: none; border: none; color: #94a3b8;
+    font-size: 14px; cursor: pointer; padding: 0 3px; flex: none; display: none;
+  }
+  .btn-mini {
+    flex: none; padding: 5px 8px; background: #242c3c; border: 1px solid #334155;
+    color: #cbd5e1; border-radius: 5px; font-size: 11px; font-weight: 500;
+  }
+  .tabs {
+    display: flex; padding: 0 12px 8px; gap: 6px; border-bottom: 1px solid #283040;
+  }
+  .tab-btn {
+    flex: 1; padding: 7px 6px; border-radius: 6px; background: #1e2533; border: 1px solid #2c3547;
+    color: #94a3b8; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
+  }
+  .tab-btn.active { background: rgba(255, 126, 95, 0.16); border-color: #ff7e5f; color: #ff9a82; }
+  #controls { flex: 1; overflow-y: auto; padding: 10px 12px; }
+  .group { background: #1e2533; border: 1px solid #2c3547; border-radius: 8px; margin-bottom: 9px; overflow: hidden; }
+  .group-title {
+    padding: 8px 12px; font-size: 12.5px; font-weight: 600; background: #242c3c;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;
+  }
+  .group-title span.badge { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 7px; }
+  .group-count { font-size: 10.5px; color: #64748b; font-weight: 500; margin-left: 6px; }
+  .group-body { padding: 9px 11px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .group.collapsed .group-body { display: none; }
+  .field { display: flex; flex-direction: column; gap: 2px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11px; color: #94a3b8; display: flex; justify-content: space-between; align-items: center; }
+  .field label span { color: #e2e8f0; font-weight: 600; }
+  .field input[type="number"], .field input[type="range"] {
+    width: 100%; background: #10141c; border: 1px solid #334155; color: #f8fafc;
+    border-radius: 4px; padding: 4px 7px; font-size: 12px;
+  }
+  .field input[type="range"] { padding: 0; height: 18px; accent-color: #ff7e5f; }
+  .chk-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; cursor: pointer; padding: 3px 0; }
+  .test-card {
+    background: #1e2533; border: 1px solid #2c3547; border-radius: 8px; padding: 10px 12px;
+    margin-bottom: 9px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .test-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .test-card-title { font-size: 12.5px; font-weight: 600; color: #38bdf8; }
+  .test-card-desc { font-size: 11px; color: #94a3b8; line-height: 1.45; }
+  .test-card-actions { display: flex; gap: 6px; }
+  .btn-test-view { flex: 1; padding: 6px 8px; font-size: 11.5px; border-radius: 5px; background: #334155; color: #e2e8f0; }
+  .btn-test-dl { flex: 1; padding: 6px 8px; font-size: 11.5px; border-radius: 5px; background: #0284c7; color: #fff; }
+  .btn-exit-test { background: #475569; color: #f8fafc; font-size: 11.5px; padding: 7px 10px; border-radius: 6px; width: 100%; margin-bottom: 8px; }
+  .footer {
+    padding: 9px 12px; background: #1c222e; border-top: 1px solid #283040;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .footer-row { display: flex; gap: 7px; }
+  button {
+    flex: 1; padding: 7px 9px; border: none; border-radius: 6px;
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: opacity .15s;
+  }
+  button:hover { opacity: 0.9; }
+  .btn-primary { background: #ff7e5f; color: #fff; }
+  .btn-secondary { background: #334155; color: #e2e8f0; }
+  .btn-save { background: #2563eb; color: #fff; }
+  .btn-green { background: #10b981; color: #fff; }
+
+  #viewport {
+    flex: 1; min-width: 0; height: 100vh; position: relative; overflow: hidden;
+    background: radial-gradient(circle at center, #1b2230 0%, #0b0e14 100%);
+  }
+  #viewport canvas { display: block; width: 100%; height: 100%; }
+  #hud {
+    position: absolute; top: 12px; right: 12px; width: 370px;
+    background: rgba(16, 20, 28, 0.92); border: 1px solid #2c3547; border-radius: 8px;
+    padding: 10px 14px; font-size: 11.5px; line-height: 1.65; pointer-events: none; z-index: 5;
+  }
+  #hud b { color: #f8fafc; }
+  #view-btns {
+    position: absolute; bottom: 14px; left: 14px; display: flex; gap: 7px; z-index: 5; flex-wrap: wrap;
+  }
+  #view-btns button {
+    flex: none; padding: 7px 11px; background: rgba(28, 34, 46, 0.92);
+    border: 1px solid #3b465c; color: #e2e8f0;
+  }
+  #toast {
+    position: fixed; bottom: 24px; right: 24px; background: #10b981; color: #fff;
+    padding: 10px 16px; border-radius: 6px; font-size: 13px; display: none; z-index: 999;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+  }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="header">
+    <h1>RID Detect 外壳设计器 v6 (倒装好焊 · 卡槽自固定)</h1>
+    <p>前主壳倒放桌面，器件卡进槽内后焊盘全部朝天，最后合平板后盖</p>
+  </div>
+  <div id="status-bar" class="status-ok">✅ 校验通过</div>
+  <div class="search-bar">
+    <div class="search-wrap">
+      <input id="param-search" type="text" placeholder="🔍 搜索参数 (如: 喇叭 / 开关 / C口 / 螺丝 / Logo)" oninput="onSearchInput(this.value)">
+      <button id="search-clear" class="search-clear" onclick="clearSearch()">×</button>
+    </div>
+    <button class="btn-mini" onclick="toggleAllGroups(true)">全展</button>
+    <button class="btn-mini" onclick="toggleAllGroups(false)">全收</button>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="shell" onclick="switchTab('shell')">📐 壳体与视图</button>
+    <button class="tab-btn" data-tab="parts" onclick="switchTab('parts')">🔧 器件与开孔</button>
+    <button class="tab-btn" data-tab="tests" onclick="switchTab('tests')">🧪 省料测试片</button>
+  </div>
+  <div id="controls"></div>
+  <input id="import-json-input" type="file" accept=".json" style="display:none" onchange="importConfigFile(event)">
+  <div class="footer">
+    <div class="footer-row">
+      <button class="btn-save" onclick="saveParams()">💾 保存参数</button>
+      <button class="btn-primary" onclick="exportShellSTL('front')">导出前主壳 STL</button>
+      <button class="btn-green" onclick="exportShellSTL('back')">导出后底盖 STL</button>
+    </div>
+    <div class="footer-row">
+      <button class="btn-secondary" onclick="resetDefaults()">恢复默认</button>
+      <button class="btn-secondary" onclick="downloadConfig()">导出 JSON</button>
+      <button class="btn-secondary" onclick="document.getElementById('import-json-input').click()">导入 JSON</button>
+    </div>
+  </div>
+</div>
+
+<div id="viewport">
+  <div id="hud">
+    <div><b>外壳尺寸：</b><span id="hud-box">-</span></div>
+    <div><b>正确组装与焊接顺序（再也不用悬空乱线焊！）：</b></div>
+    <div>1️⃣ <b>前主壳正面朝下</b>平放桌面：H589 / M800 / GPS / 开关 / 电池全部落入前壳卡槽，固定不乱跑</div>
+    <div>2️⃣ <b>焊盘全部朝天</b>：先把主板模块线焊好，再装入电池接线，拆后盖检修绝不扯线</div>
+    <div>3️⃣ <b>后底盖带防压顶柱</b>：扣合后底盖拧紧四角 M2.5 螺丝，所有器件与电池双向压死固定</div>
+    <div style="margin-top:3px; color:#94a3b8;">左键旋转 · 右键平移 · 滚轮缩放</div>
+  </div>
+  <div id="view-btns">
+    <button onclick="setView('solder')">🔧 倒扣焊接工装视角</button>
+    <button onclick="setView('iso')">斜45°装配预览</button>
+    <button onclick="setView('front_only')">只看前主壳(内部卡槽)</button>
+    <button onclick="setView('back_only')">只看后底盖(防压顶柱)</button>
+    <button onclick="setView('sma')">顶壁左上角 SMA 孔</button>
+    <button onclick="setView('usbc')">右侧 Type-C 口</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="./lib/three.min.js"></script>
+<script src="./lib/OrbitControls.js"></script>
+<script>
+// v6 工程结构大改（解决"怎么固定"与"正面朝上怎么焊接"两大痛点）：
+// - 前主壳作为深腔主体(Z=4..22mm)，正面朝下平贴热床 0 悬空打印；组装时也正面朝下扣在桌上
+// - H589 / M800ZG / GPS天线 / 自锁开关 / 5000mAh电池 全部装入前主壳自带限位卡槽（拆后盖不扯线！）
+// - 后底盖作为平板压紧盖板(Z=0..2.8mm)，带定位止口与向上防压顶柱，合盖锁4颗螺丝后双向压紧所有器件与电池
+// - 默认精简掉外接蜂鸣器与多余开孔（App 已有语音播报+震动；若需要可勾选开启蜂鸣器槽）
+const DEFAULT_CFG = {
+  box_w: 122,
+  box_d: 116,
+  box_h: 22.0,
+  wall: 2.4,
+  corner_r: 6.0,
+  split_z: 4.0,          // 平板后盖厚度区 (0~4mm)，前主壳占 4~22mm
+  front_opacity: 0.78,
+  explode: 22,
+  show_front: true,
+  show_back: true,
+  show_parts: true,
+  show_cradles: true,
+  show_back_pillars: true,
+  show_screws: true,
+  show_labels: true,
+
+  // 全部核心器件默认开启（含蜂鸣器喇叭 + 可选SMA孔）
+  include_buzzer: true,
+  include_sma_hole: true,
+
+  // 1. H589 (62.5×32×12mm 横版显示) 全屏完整开窗(55.4×32.0 R6.5)，黑玻璃右外廓距右壳边 = 5.5mm (PCB距内壁留0.55mm防卡)
+  h589_w: 62.5, h589_d: 32.0, h589_h: 12.0,
+  h589_x: 26.8, h589_y: 24.8,
+  scr_win_w: 55.4, scr_win_d: 32.0, scr_win_r: 6.5,
+  scr_wall: 1.5,         // 屏幕显示区域单独壁厚 = 1.5mm（其余壳体保持 wall 壁厚，内侧减薄 0 悬空）
+  glass_recess: 0.6,     // 玻璃表面略低于外壳正面 0.6mm
+  scr_to_usbc: 5.5,      // 屏幕末端(黑玻璃右缘)到 Type-C 口(右壳外缘)的水平长度 = 5.5mm
+  usbc_offset_z: 5.0,    // 屏幕玻璃顶面垂直向下到 Type-C 口中心距离 = 5mm
+  usbc_w: 10.5,          // Type-C 接口孔宽（按用户最新测试）
+  usbc_h: 4.4,           // Type-C 接口孔高
+  usbc_r: 3.0,           // Type-C 接口孔圆角（自动限幅贴合长圆跑道孔）
+
+  // 2. M800ZG (25×25×14mm) 置于右下方，背面焊盘朝天焊接，避开右下角螺柱与上方喇叭
+  m800_w: 25.0, m800_d: 25.0, m800_h: 14.0,
+  m800_x: 43.5, m800_y: -32.0,
+
+  // 3. GPS 陶瓷天线 (25×25×6mm) 置于左上方（避让顶部SMA螺母及H589抗推筋）
+  gps_w: 25.0, gps_d: 25.0, gps_h: 6.0,
+  gps_x: -24.5, gps_y: 29.0,
+
+  // 4. 自锁开关 (底座 7.8×11mm + 长端±Y各伸7mm触点；中段Ø7.0mm穿孔，顶帽Ø4mm突出壳体)
+  sw_w: 7.8, sw_d: 11.0, sw_h: 5.5,
+  sw_collar_dia: 7.0,    // 壳体圆孔适配实测穿孔直径 7.0mm
+  sw_collar_h: 2.4,
+  sw_btn_dia: 4.0,       // 最上方可按压按钮帽 Ø4mm
+  sw_lug_len: 7.0,       // 长端左右(±Y)各伸出 7mm 金属触点
+  sw_x: -52.35, sw_y: -20.0,
+
+  // 5. 蜂鸣器/喇叭 (32×13.1×13mm 横放) 置于右中部（屏幕下方/M800上方，出音孔朝前）
+  buz_w: 32.0, buz_d: 13.1, buz_h: 13.0,
+  buz_sound_dx: -7.0,    // 3×3 出音孔相对喇叭中心 X 偏移 (-7.0mm)
+  buz_sound_r: 0.9,      // 单个出音孔半径 (Ø1.8mm)
+  buz_sound_pitch: 3.0,  // 3×3 出音孔中心间距 (3.0mm)
+  buz_x: 42.2, buz_y: -5.5,
+
+  // 6. 5000mAh 电池 (65×55×9.5mm) 装在前主壳左下方卡槽内
+  bat_w: 65.0, bat_d: 55.0, bat_h: 9.5,
+  bat_x: -11.1, bat_y: -24.0,
+
+  // 7. 顶壁左上角 SMA 天线孔 (+Y 顶边靠左，Ø6.5mm 全圆孔 + 对边 8.3mm 内壁六角螺母卡槽)
+  sma_x: -39.0,
+  sma_z: 11.0,
+  sma_dia: 6.5,
+  sma_d_flat: false,
+  sma_flat_w: 5.6,
+  sma_hex_pocket: true,  // 内壁做对边 8.3mm 六角螺母卡槽
+  sma_hex_af: 8.3,       // 六角对边宽 (8.3mm)
+  sma_wall_thick: 4.6,   // 外壁 2.4mm(圆孔) + 内壁 2.2mm(六角沉槽深度)
+
+  // 8. Type-C 口旁小孔状态/充电指示灯（默认关闭；试打片保留 Ø2.0mm 试验孔）
+  include_led_hole: false,
+  led_dia: 2.0,
+  led_dy: -8.8,          // 相对 Type-C 中心沿 Y 偏移 (-8.8=正视C口右下角, +8.8=左下角)
+  led_dz: -4.5,          // 相对 Type-C 中心沿 Z 偏移 (-4.5=偏下)
+
+  // 9. 正面板 RID Detect 方案A紧凑字距凹刻 Logo（深 0.8mm）
+  include_logo: true,
+  logo_depth: 0.8,
+  logo_w: 54.0,
+  logo_x: 4.0,
+  logo_y: -30.0,
+
+  cradle_tol: 0.35,
+  cradle_wall: 2.0,
+  cradle_depth: 5.0,
+  back_plate_h: 2.8,
+  lip_gap: 0.25,
+  screw_hole_r: 1.45,
+  boss_hole_r: 1.1
+};
+
+const STORAGE_KEY = "riddetect_shell_cfg_v6_2";
+function fillLegacyScrToUsbc(parsed) {
+  if (parsed && typeof parsed === "object" && parsed.scr_to_usbc === undefined) {
+    const pw = parsed.box_w !== undefined ? parsed.box_w : DEFAULT_CFG.box_w;
+    const px = parsed.h589_x !== undefined ? parsed.h589_x : DEFAULT_CFG.h589_x;
+    const psw = parsed.scr_win_w !== undefined ? parsed.scr_win_w : DEFAULT_CFG.scr_win_w;
+    parsed.scr_to_usbc = Number((pw / 2 - (px + 1.0 + psw / 2)).toFixed(2));
+  }
+  return parsed;
+}
+function loadSavedCfg() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = fillLegacyScrToUsbc(JSON.parse(raw));
+      if (parsed && typeof parsed === "object") return { ...DEFAULT_CFG, ...parsed };
+    }
+  } catch (e) {}
+  return { ...DEFAULT_CFG };
+}
+// 由「屏幕末端到 Type-C 口长度」精确计算屏幕窗中心 X（右侧 Type-C 外壁位于 +W/2）
+function getH589GlassCenterX(W) {
+  return W / 2 - cfg.scr_to_usbc - cfg.scr_win_w / 2;
+}
+// 计算屏幕显示区域内侧减薄/加厚槽的 XY 范围（覆盖 H589 卡槽内腔与屏幕窗，并紧贴右侧 Type-C 内壁）
+function getH589PocketBounds(W, D, wall) {
+  const tol = cfg.cradle_tol;
+  const glassCx = getH589GlassCenterX(W);
+  const cradleL = cfg.h589_x - (cfg.h589_w + 2 * tol) / 2;
+  const cradleR = W / 2 - wall;
+  const cradleB = cfg.h589_y - (cfg.h589_d + 2 * tol) / 2;
+  const cradleT = cfg.h589_y + (cfg.h589_d + 2 * tol) / 2;
+  const winL = glassCx - cfg.scr_win_w / 2 - 0.2;
+  const winR = glassCx + cfg.scr_win_w / 2 + 0.2;
+  const winB = cfg.h589_y - cfg.scr_win_d / 2 - 0.2;
+  const winT = cfg.h589_y + cfg.scr_win_d / 2 + 0.2;
+  const minX = Math.max(-W / 2 + wall + 0.2, Math.min(cradleL, winL));
+  const maxX = Math.min(W / 2 - wall, Math.max(cradleR, winR));
+  const minY = Math.max(-D / 2 + wall + 0.2, Math.min(cradleB, winB));
+  const maxY = Math.min(D / 2 - wall - 0.2, Math.max(cradleT, winT));
+  return {
+    minX, maxX, minY, maxY,
+    w: Math.max(1.0, maxX - minX),
+    d: Math.max(1.0, maxY - minY),
+    cx: (minX + maxX) / 2,
+    cy: (minY + maxY) / 2
+  };
+}
+let cfg = loadSavedCfg();
+let activeTestPreview = null;
+let activeTab = "shell";
+let searchQuery = "";
+
+const SCHEMA = [
+  // ---------- Tab 1: 壳体与视图 ----------
+  {
+    tab: "shell", title: "视图与装拆显示控制", color: "#ff7e5f", open: true,
+    fields: [
+      { k: "front_opacity", label: "前壳透明度", min: 0.25, max: 1.0, step: 0.05, range: true },
+      { k: "explode", label: "前后壳爆炸距离", min: 0, max: 45, step: 1, range: true },
+      { k: "show_front", label: "显示前主壳", type: "bool" },
+      { k: "show_back", label: "显示后底盖", type: "bool" },
+      { k: "show_parts", label: "显示内部器件", type: "bool" },
+      { k: "show_cradles", label: "显示定位卡槽", type: "bool" },
+      { k: "show_back_pillars", label: "显示后盖防压顶柱", type: "bool" },
+      { k: "show_screws", label: "高亮螺丝柱与止口", type: "bool" },
+      { k: "show_labels", label: "显示装配标签", type: "bool" }
+    ]
+  },
+  {
+    tab: "shell", title: "外壳尺寸、壁厚、螺丝与止口", color: "#38bdf8", open: true,
+    fields: [
+      { k: "box_w", label: "外壳总宽 (X)", min: 95, max: 160, step: 1 },
+      { k: "box_d", label: "外壳总长 (Y)", min: 95, max: 160, step: 1 },
+      { k: "box_h", label: "外壳总厚 (Z)", min: 19, max: 36, step: 0.5 },
+      { k: "wall", label: "外壳壁厚", min: 2.0, max: 3.5, step: 0.1 },
+      { k: "corner_r", label: "外壳圆角 R", min: 2.0, max: 12.0, step: 0.5 },
+      { k: "back_plate_h", label: "后底盖板厚", min: 2.0, max: 4.0, step: 0.2 },
+      { k: "cradle_depth", label: "卡槽围栏深度", min: 3.5, max: 8.0, step: 0.5 },
+      { k: "cradle_wall", label: "卡槽围栏壁厚", min: 1.2, max: 3.5, step: 0.1 },
+      { k: "cradle_tol", label: "卡槽间隙公差", min: 0.15, max: 0.8, step: 0.05 },
+      { k: "lip_gap", label: "企口止口间隙", min: 0.1, max: 0.5, step: 0.05 },
+      { k: "screw_hole_r", label: "后盖螺丝过孔半径", min: 1.2, max: 2.0, step: 0.05 },
+      { k: "boss_hole_r", label: "前壳自攻底孔半径", min: 0.8, max: 1.6, step: 0.05 }
+    ]
+  },
+  {
+    tab: "shell", title: "正面板 RID Detect 凹刻 Logo", color: "#f472b6", open: false,
+    fields: [
+      { k: "include_logo", label: "正面板凹刻 RID Detect", type: "bool", full: true },
+      { k: "logo_depth", label: "Logo 凹刻深度", min: 0.4, max: 1.0, step: 0.2 },
+      { k: "logo_w", label: "Logo 总宽", min: 30, max: 76, step: 2 },
+      { k: "logo_x", label: "Logo X", min: -25, max: 25, step: 1 },
+      { k: "logo_y", label: "Logo Y", min: -46, max: -15, step: 1 }
+    ]
+  },
+
+  // ---------- Tab 2: 器件与开孔（按硬件部位清晰分类） ----------
+  {
+    tab: "parts", title: "1. H589 屏幕窗 & Type-C 接口", color: "#60a5fa", open: true,
+    fields: [
+      { k: "h589_w", label: "H589 板长 (X)", min: 52, max: 72, step: 0.5 },
+      { k: "h589_d", label: "H589 板宽 (Y)", min: 26, max: 40, step: 0.5 },
+      { k: "h589_h", label: "H589 含针总高", min: 8, max: 16, step: 0.5 },
+      { k: "h589_x", label: "H589 X", min: -40, max: 40, step: 0.5 },
+      { k: "h589_y", label: "H589 Y", min: -45, max: 45, step: 0.5 },
+      { k: "scr_win_w", label: "黑玻璃窗长", min: 50, max: 58, step: 0.2 },
+      { k: "scr_win_d", label: "黑玻璃窗宽", min: 28, max: 35, step: 0.2 },
+      { k: "scr_win_r", label: "黑玻璃圆角 R", min: 2.0, max: 8.0, step: 0.5 },
+      { k: "scr_wall", label: "屏幕区域壁厚", min: 0.8, max: 3.5, step: 0.1 },
+      { k: "glass_recess", label: "玻璃微沉护边", min: 0.0, max: 1.5, step: 0.1 },
+      { k: "scr_to_usbc", label: "屏幕末端到Type-C口长", min: 2.8, max: 18.0, step: 0.1 },
+      { k: "usbc_offset_z", label: "屏面到Type-C中心距", min: 3.5, max: 8.0, step: 0.2 },
+      { k: "usbc_w", label: "Type-C 孔宽", min: 8.0, max: 16.0, step: 0.5 },
+      { k: "usbc_h", label: "Type-C 孔高", min: 2.8, max: 8.5, step: 0.1 },
+      { k: "usbc_r", label: "Type-C 圆角", min: 0.5, max: 3.0, step: 0.1 }
+    ]
+  },
+  {
+    tab: "parts", title: "2. Type-C 旁 LED 指示灯小孔", color: "#34d399", open: false,
+    fields: [
+      { k: "include_led_hole", label: "Type-C 旁开 LED 指示灯", type: "bool", full: true },
+      { k: "led_dia", label: "指示灯孔径", min: 0.8, max: 3.5, step: 0.1 },
+      { k: "led_dy", label: "水平偏C口 (+左/-右)", min: -15.0, max: 15.0, step: 0.5 },
+      { k: "led_dz", label: "垂直偏C口 (上下Z)", min: -10.0, max: 1.0, step: 0.5 }
+    ]
+  },
+  {
+    tab: "parts", title: "3. SMA 天线孔 & 六角防转卡槽", color: "#fbbf24", open: false,
+    fields: [
+      { k: "include_sma_hole", label: "开左上角 SMA 天线孔", type: "bool", full: true },
+      { k: "sma_x", label: "SMA 孔 X", min: -46, max: -36, step: 0.5 },
+      { k: "sma_z", label: "SMA 孔高度 Z", min: 7.5, max: 15.0, step: 0.5 },
+      { k: "sma_dia", label: "SMA 穿孔直径", min: 5.8, max: 8.0, step: 0.1 },
+      { k: "sma_wall_thick", label: "SMA 处总壁厚", min: 2.4, max: 6.0, step: 0.2 },
+      { k: "sma_hex_pocket", label: "启用六角螺母卡槽", type: "bool", full: true },
+      { k: "sma_hex_af", label: "六角卡槽对边宽", min: 7.8, max: 9.5, step: 0.1 },
+      { k: "sma_d_flat", label: "启用 D-flat 防转孔", type: "bool", full: true },
+      { k: "sma_flat_w", label: "D-flat 切边宽度", min: 5.0, max: 6.4, step: 0.1 }
+    ]
+  },
+  {
+    tab: "parts", title: "4. 自锁开关尺寸 & 穿孔", color: "#f87171", open: false,
+    fields: [
+      { k: "sw_x", label: "开关 X", min: -55, max: 55, step: 0.1 },
+      { k: "sw_y", label: "开关 Y", min: -45, max: 45, step: 0.5 },
+      { k: "sw_w", label: "底座宽 (X)", min: 5.0, max: 14.0, step: 0.1 },
+      { k: "sw_d", label: "底座长 (Y)", min: 8.0, max: 18.0, step: 0.5 },
+      { k: "sw_h", label: "底座厚 (Z)", min: 3.5, max: 10.0, step: 0.5 },
+      { k: "sw_collar_dia", label: "外壳穿孔直径", min: 6.5, max: 9.0, step: 0.1 },
+      { k: "sw_collar_h", label: "中段凸台高", min: 1.5, max: 4.0, step: 0.2 },
+      { k: "sw_btn_dia", label: "顶帽直径", min: 3.0, max: 6.0, step: 0.2 },
+      { k: "sw_lug_len", label: "触点伸出长", min: 3.0, max: 10.0, step: 0.5 }
+    ]
+  },
+  {
+    tab: "parts", title: "5. 蜂鸣器 / 喇叭 & 出音孔 (联动测试片)", color: "#c084fc", open: true,
+    fields: [
+      { k: "include_buzzer", label: "安装喇叭 / 蜂鸣器", type: "bool", full: true },
+      { k: "buz_w", label: "喇叭槽长 (X)", min: 10, max: 45, step: 0.5 },
+      { k: "buz_d", label: "喇叭槽宽 (Y)", min: 6, max: 30, step: 0.1 },
+      { k: "buz_h", label: "喇叭总高 (Z)", min: 4, max: 16, step: 0.5 },
+      { k: "buz_sound_dx", label: "出音孔 X 偏移", min: -15, max: 15, step: 0.5 },
+      { k: "buz_sound_r", label: "出音孔半径", min: 0.7, max: 2.0, step: 0.1 },
+      { k: "buz_sound_pitch", label: "出音孔阵列间距", min: 2.2, max: 5.0, step: 0.2 },
+      { k: "buz_x", label: "喇叭位置 X", min: -45, max: 50, step: 0.1 },
+      { k: "buz_y", label: "喇叭位置 Y", min: -45, max: 45, step: 0.5 }
+    ]
+  },
+  {
+    tab: "parts", title: "6. M800ZG · GPS · 5000mAh 电池", color: "#4ade80", open: false,
+    fields: [
+      { k: "m800_w", label: "M800 宽 (X)", min: 18, max: 45, step: 0.5 },
+      { k: "m800_d", label: "M800 长 (Y)", min: 18, max: 45, step: 0.5 },
+      { k: "m800_h", label: "M800 厚 (Z)", min: 4, max: 14, step: 0.5 },
+      { k: "m800_x", label: "M800 X", min: -45, max: 45, step: 0.5 },
+      { k: "m800_y", label: "M800 Y", min: -45, max: 45, step: 0.5 },
+      { k: "gps_w", label: "GPS 宽 (X)", min: 12, max: 32, step: 0.5 },
+      { k: "gps_d", label: "GPS 长 (Y)", min: 12, max: 32, step: 0.5 },
+      { k: "gps_h", label: "GPS 厚 (Z)", min: 3, max: 10, step: 0.5 },
+      { k: "gps_x", label: "GPS X", min: -45, max: 45, step: 0.5 },
+      { k: "gps_y", label: "GPS Y", min: -45, max: 45, step: 0.5 },
+      { k: "bat_w", label: "电池宽 (X)", min: 35, max: 85, step: 1 },
+      { k: "bat_d", label: "电池长 (Y)", min: 35, max: 85, step: 1 },
+      { k: "bat_h", label: "电池厚 (Z)", min: 4, max: 14, step: 0.5 },
+      { k: "bat_x", label: "电池 X", min: -40, max: 40, step: 0.1 },
+      { k: "bat_y", label: "电池 Y", min: -40, max: 40, step: 0.5 }
+    ]
+  }
+];
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  buildUI();
+}
+function onSearchInput(val) {
+  searchQuery = val.trim().toLowerCase();
+  const clr = document.getElementById("search-clear");
+  if (clr) clr.style.display = searchQuery ? "block" : "none";
+  buildUI();
+}
+function clearSearch() {
+  const inp = document.getElementById("param-search");
+  if (inp) inp.value = "";
+  onSearchInput("");
+}
+function toggleAllGroups(openState) {
+  SCHEMA.forEach(grp => {
+    if (searchQuery || grp.tab === activeTab) grp.open = openState;
+  });
+  buildUI();
+}
+
+function buildUI() {
+  const container = document.getElementById("controls");
+  container.innerHTML = "";
+
+  if (!searchQuery && activeTab === "tests") {
+    if (activeTestPreview) {
+      const backBtn = document.createElement("button");
+      backBtn.className = "btn-exit-test";
+      backBtn.textContent = "⬅ 退出测试片预览，返回整机视图";
+      backBtn.onclick = exitTestPreview;
+      container.appendChild(backBtn);
+    }
+    Object.entries(TEST_PIECES).forEach(([kind, meta]) => {
+      const card = document.createElement("div");
+      card.className = "test-card";
+      card.innerHTML = `
+        <div class="test-card-head">
+          <span class="test-card-title">${meta.label}</span>
+        </div>
+        <div class="test-card-desc">${meta.desc}<br><span style="color:#64748b;">关联调节：${meta.paramsHint || "同步当前面板尺寸"}</span></div>
+        <div class="test-card-actions">
+          <button class="btn-test-view" onclick="previewTestPiece('${kind}')">👁 3D 预览</button>
+          <button class="btn-test-dl" onclick="exportTestSTL('${kind}')">⬇ 导出 STL</button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+    return;
+  }
+
+  let matchedAny = false;
+  SCHEMA.forEach(grp => {
+    const visibleFields = searchQuery
+      ? grp.fields.filter(f => (f.label + " " + f.k + " " + grp.title).toLowerCase().includes(searchQuery))
+      : (grp.tab === activeTab ? grp.fields : []);
+    if (visibleFields.length === 0) return;
+    matchedAny = true;
+
+    const isOpen = searchQuery ? true : grp.open;
+    const g = document.createElement("div");
+    g.className = "group" + (isOpen ? "" : " collapsed");
+    const title = document.createElement("div");
+    title.className = "group-title";
+    title.innerHTML = `<div><span class="badge" style="background:${grp.color}"></span>${grp.title}<span class="group-count">(${visibleFields.length})</span></div><span>${isOpen ? "▼" : "▶"}</span>`;
+    title.onclick = () => {
+      if (searchQuery) return;
+      grp.open = !grp.open;
+      g.classList.toggle("collapsed");
+      title.querySelector("span:last-child").textContent = g.classList.contains("collapsed") ? "▶" : "▼";
+    };
+    const body = document.createElement("div");
+    body.className = "group-body";
+    visibleFields.forEach(f => {
+      const div = document.createElement("div");
+      div.className = "field" + (f.full ? " full" : "");
+      if (f.type === "bool") {
+        const lbl = document.createElement("label");
+        lbl.className = "chk-row";
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = !!cfg[f.k];
+        chk.onchange = () => { cfg[f.k] = chk.checked; rebuildScene(); };
+        lbl.appendChild(chk);
+        lbl.appendChild(document.createTextNode(f.label));
+        div.appendChild(lbl);
+      } else {
+        const valSpan = document.createElement("span");
+        valSpan.id = "val_" + f.k;
+        valSpan.textContent = cfg[f.k];
+        const label = document.createElement("label");
+        label.textContent = f.label;
+        label.appendChild(valSpan);
+        const inp = document.createElement("input");
+        inp.type = f.range ? "range" : "number";
+        inp.min = f.min; inp.max = f.max; inp.step = f.step;
+        inp.value = cfg[f.k];
+        inp.oninput = () => {
+          cfg[f.k] = parseFloat(inp.value) || 0;
+          valSpan.textContent = cfg[f.k];
+          rebuildScene();
+        };
+        div.appendChild(label);
+        div.appendChild(inp);
+      }
+      body.appendChild(div);
+    });
+    g.appendChild(title);
+    g.appendChild(body);
+    container.appendChild(g);
+  });
+
+  if (searchQuery && !matchedAny) {
+    container.innerHTML = `<div style="padding:20px;text-align:center;color:#94a3b8;font-size:12px;">未找到与“${searchQuery}”匹配的参数</div>`;
+  }
+}
+
+const vp = document.getElementById("viewport");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, Math.max(vp.clientWidth, 400) / Math.max(vp.clientHeight, 300), 0.1, 1000);
+camera.up.set(0, 0, 1);
+camera.position.set(118, -138, 120);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(vp.clientWidth, vp.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+vp.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 0, 11);
+controls.update();
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+const dl1 = new THREE.DirectionalLight(0xffffff, 0.72);
+dl1.position.set(90, -90, 170);
+scene.add(dl1);
+const dl2 = new THREE.DirectionalLight(0x93c5fd, 0.42);
+dl2.position.set(-110, 110, 70);
+scene.add(dl2);
+
+const grid = new THREE.GridHelper(240, 24, 0x334155, 0x1a2230);
+grid.rotation.x = Math.PI / 2;
+scene.add(grid);
+
+let modelGroup = new THREE.Group();
+scene.add(modelGroup);
+
+function roundedRectShape(w, h, r, cx = 0, cy = 0) {
+  const s = new THREE.Shape();
+  const x = cx - w / 2, y = cy - h / 2;
+  r = Math.min(r, w / 2 - 0.1, h / 2 - 0.1);
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+function holeRectPath(w, h, r, cx, cy) {
+  const p = new THREE.Path();
+  const x = cx - w / 2, y = cy - h / 2;
+  r = Math.min(r, w / 2 - 0.05, h / 2 - 0.05);
+  if (r <= 0.05) { p.moveTo(x, y); p.lineTo(x + w, y); p.lineTo(x + w, y + h); p.lineTo(x, y + h); p.closePath(); }
+  else {
+    p.moveTo(x + r, y); p.lineTo(x + w - r, y); p.quadraticCurveTo(x + w, y, x + w, y + r);
+    p.lineTo(x + w, y + h - r); p.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    p.lineTo(x + r, y + h); p.quadraticCurveTo(x, y + h, x, y + h - r);
+    p.lineTo(x, y + r); p.quadraticCurveTo(x, y, x + r, y);
+  }
+  return p;
+}
+function holeCirclePath(r, cx, cy) { const p = new THREE.Path(); p.absarc(cx, cy, r, 0, Math.PI * 2, true); return p; }
+function holeDFlatCirclePath(r, flatW, cx, cy) {
+  if (!flatW || flatW >= 2 * r - 0.1) return holeCirclePath(r, cx, cy);
+  const d = Math.max(0.2, flatW - r);
+  const alpha = Math.asin(Math.min(0.98, d / r));
+  const xChord = r * Math.cos(alpha);
+  const p = new THREE.Path();
+  p.moveTo(cx - xChord, cy - d);
+  p.absarc(cx, cy, r, Math.PI + alpha, -alpha, true);
+  p.lineTo(cx - xChord, cy - d);
+  return p;
+}
+// 尖顶朝上的正六边形沉孔路径（减少垂直壁打印顶部悬空跨度，卡住 8mm SMA 六角螺母/法兰）
+function holeHexPath(af, cx, cy) {
+  const r = (af / 2) / Math.cos(Math.PI / 6);
+  const p = new THREE.Path();
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 2 - i * (Math.PI / 3);
+    const x = cx + r * Math.cos(a);
+    const y = cy + r * Math.sin(a);
+    if (i === 0) p.moveTo(x, y);
+    else p.lineTo(x, y);
+  }
+  p.closePath();
+  return p;
+}
+// RID Detect 方案A紧凑字距矢量字形（无宽空格，Arial Black + Arial Regular）
+const LOGO_DATA = {"aspect":0.1517,"glyphs":[{"outers":[[[-0.454,-0.073],[-0.454,-0.013],[-0.45,-0.013],[-0.448,-0.013],[-0.446,-0.013],[-0.444,-0.014],[-0.442,-0.014],[-0.44,-0.015],[-0.438,-0.016],[-0.437,-0.017],[-0.436,-0.019],[-0.434,-0.021],[-0.433,-0.023],[-0.431,-0.025],[-0.43,-0.028],[-0.405,-0.073],[-0.353,-0.073],[-0.375,-0.03],[-0.376,-0.029],[-0.377,-0.028],[-0.378,-0.026],[-0.379,-0.025],[-0.38,-0.023],[-0.382,-0.021],[-0.383,-0.019],[-0.385,-0.017],[-0.386,-0.016],[-0.387,-0.015],[-0.388,-0.014],[-0.389,-0.013],[-0.391,-0.012],[-0.392,-0.011],[-0.394,-0.01],[-0.396,-0.009],[-0.399,-0.008],[-0.401,-0.008],[-0.398,-0.007],[-0.395,-0.006],[-0.392,-0.005],[-0.39,-0.004],[-0.387,-0.003],[-0.385,-0.002],[-0.382,0.0],[-0.379,0.002],[-0.377,0.005],[-0.375,0.007],[-0.372,0.01],[-0.371,0.013],[-0.369,0.016],[-0.368,0.019],[-0.367,0.023],[-0.366,0.027],[-0.365,0.03],[-0.365,0.034],[-0.365,0.039],[-0.366,0.043],[-0.367,0.048],[-0.368,0.051],[-0.37,0.055],[-0.372,0.059],[-0.375,0.062],[-0.377,0.065],[-0.38,0.067],[-0.383,0.069],[-0.387,0.071],[-0.39,0.072],[-0.394,0.073],[-0.399,0.074],[-0.404,0.075],[-0.41,0.075],[-0.416,0.076],[-0.423,0.076],[-0.5,0.076],[-0.5,-0.073]]],"holes":[[[-0.454,0.046],[-0.433,0.046],[-0.429,0.046],[-0.426,0.045],[-0.423,0.045],[-0.42,0.044],[-0.418,0.043],[-0.416,0.042],[-0.415,0.04],[-0.414,0.039],[-0.413,0.037],[-0.412,0.035],[-0.412,0.033],[-0.412,0.031],[-0.412,0.029],[-0.412,0.028],[-0.412,0.026],[-0.413,0.025],[-0.414,0.023],[-0.414,0.022],[-0.416,0.021],[-0.417,0.02],[-0.418,0.019],[-0.419,0.018],[-0.421,0.018],[-0.422,0.017],[-0.425,0.017],[-0.427,0.016],[-0.43,0.016],[-0.431,0.016],[-0.433,0.015],[-0.434,0.015],[-0.454,0.015]]]},{"outers":[[[-0.337,-0.073],[-0.29,-0.073],[-0.29,0.076],[-0.337,0.076]]],"holes":[]},{"outers":[[[-0.257,-0.073],[-0.188,-0.073],[-0.184,-0.073],[-0.179,-0.073],[-0.175,-0.072],[-0.17,-0.072],[-0.166,-0.071],[-0.161,-0.069],[-0.157,-0.068],[-0.153,-0.067],[-0.15,-0.065],[-0.146,-0.063],[-0.143,-0.06],[-0.14,-0.058],[-0.137,-0.054],[-0.134,-0.051],[-0.131,-0.048],[-0.129,-0.044],[-0.127,-0.04],[-0.125,-0.035],[-0.123,-0.031],[-0.122,-0.025],[-0.121,-0.02],[-0.12,-0.013],[-0.119,-0.006],[-0.119,0.002],[-0.119,0.007],[-0.12,0.012],[-0.12,0.017],[-0.121,0.021],[-0.122,0.026],[-0.123,0.031],[-0.124,0.035],[-0.126,0.039],[-0.128,0.043],[-0.13,0.047],[-0.132,0.051],[-0.135,0.055],[-0.137,0.058],[-0.141,0.061],[-0.144,0.064],[-0.147,0.066],[-0.151,0.068],[-0.155,0.07],[-0.16,0.072],[-0.164,0.073],[-0.17,0.074],[-0.175,0.075],[-0.181,0.076],[-0.188,0.076],[-0.257,0.076]]],"holes":[[[-0.199,0.042],[-0.193,0.042],[-0.188,0.041],[-0.184,0.04],[-0.18,0.038],[-0.176,0.036],[-0.173,0.033],[-0.171,0.03],[-0.169,0.026],[-0.167,0.021],[-0.166,0.015],[-0.166,0.008],[-0.166,0.001],[-0.166,-0.005],[-0.166,-0.01],[-0.166,-0.015],[-0.167,-0.019],[-0.168,-0.022],[-0.169,-0.025],[-0.17,-0.028],[-0.172,-0.03],[-0.173,-0.032],[-0.175,-0.034],[-0.177,-0.035],[-0.179,-0.036],[-0.181,-0.037],[-0.184,-0.038],[-0.187,-0.039],[-0.19,-0.039],[-0.195,-0.039],[-0.199,-0.04],[-0.21,-0.04],[-0.21,0.042]]]},{"outers":[[[-0.021,-0.073],[-0.016,-0.073],[-0.012,-0.073],[-0.008,-0.073],[-0.004,-0.072],[-0.001,-0.072],[0.003,-0.071],[0.006,-0.07],[0.009,-0.069],[0.012,-0.068],[0.015,-0.067],[0.018,-0.065],[0.02,-0.064],[0.023,-0.062],[0.025,-0.06],[0.027,-0.058],[0.029,-0.056],[0.031,-0.053],[0.034,-0.05],[0.036,-0.047],[0.037,-0.044],[0.039,-0.041],[0.041,-0.037],[0.042,-0.033],[0.044,-0.029],[0.045,-0.025],[0.046,-0.02],[0.046,-0.015],[0.047,-0.01],[0.047,-0.005],[0.047,0.001],[0.047,0.007],[0.047,0.013],[0.046,0.019],[0.045,0.025],[0.043,0.03],[0.042,0.035],[0.04,0.04],[0.037,0.045],[0.034,0.049],[0.031,0.053],[0.028,0.057],[0.024,0.06],[0.021,0.063],[0.018,0.065],[0.015,0.067],[0.011,0.068],[0.007,0.07],[0.003,0.071],[-0.0,0.071],[-0.004,0.072],[-0.008,0.072],[-0.013,0.073],[-0.018,0.073],[-0.023,0.073],[-0.074,0.073],[-0.074,-0.073]]],"holes":[[[-0.054,0.056],[-0.023,0.056],[-0.018,0.056],[-0.013,0.055],[-0.009,0.055],[-0.005,0.054],[-0.001,0.054],[0.002,0.053],[0.005,0.051],[0.008,0.049],[0.012,0.046],[0.015,0.043],[0.017,0.04],[0.02,0.036],[0.022,0.032],[0.024,0.027],[0.026,0.021],[0.027,0.015],[0.027,0.008],[0.027,0.001],[0.027,-0.005],[0.027,-0.01],[0.026,-0.015],[0.026,-0.019],[0.025,-0.023],[0.024,-0.027],[0.022,-0.031],[0.021,-0.035],[0.019,-0.038],[0.017,-0.041],[0.015,-0.043],[0.013,-0.046],[0.011,-0.047],[0.009,-0.049],[0.007,-0.05],[0.005,-0.051],[0.002,-0.053],[-0.0,-0.053],[-0.003,-0.054],[-0.006,-0.055],[-0.01,-0.056],[-0.014,-0.056],[-0.018,-0.056],[-0.023,-0.056],[-0.054,-0.056]]]},{"outers":[[[0.144,-0.039],[0.143,-0.043],[0.141,-0.046],[0.14,-0.049],[0.138,-0.052],[0.136,-0.054],[0.133,-0.056],[0.131,-0.057],[0.128,-0.059],[0.126,-0.06],[0.123,-0.061],[0.12,-0.061],[0.116,-0.061],[0.112,-0.061],[0.108,-0.06],[0.104,-0.059],[0.101,-0.057],[0.097,-0.055],[0.094,-0.052],[0.091,-0.048],[0.089,-0.045],[0.087,-0.04],[0.086,-0.036],[0.085,-0.031],[0.084,-0.025],[0.163,-0.025],[0.163,-0.024],[0.163,-0.023],[0.163,-0.022],[0.164,-0.021],[0.164,-0.021],[0.164,-0.02],[0.163,-0.012],[0.162,-0.004],[0.16,0.003],[0.158,0.01],[0.154,0.015],[0.15,0.02],[0.145,0.025],[0.14,0.029],[0.135,0.031],[0.129,0.033],[0.122,0.035],[0.115,0.035],[0.108,0.035],[0.102,0.033],[0.095,0.031],[0.09,0.028],[0.084,0.025],[0.08,0.02],[0.075,0.015],[0.072,0.009],[0.069,0.002],[0.067,-0.005],[0.066,-0.013],[0.066,-0.021],[0.066,-0.03],[0.067,-0.037],[0.069,-0.044],[0.072,-0.051],[0.075,-0.056],[0.079,-0.062],[0.084,-0.066],[0.09,-0.069],[0.095,-0.072],[0.102,-0.074],[0.109,-0.075],[0.116,-0.076],[0.122,-0.076],[0.128,-0.075],[0.133,-0.074],[0.138,-0.072],[0.142,-0.07],[0.147,-0.067],[0.15,-0.064],[0.154,-0.06],[0.157,-0.056],[0.159,-0.052],[0.161,-0.047],[0.163,-0.042],[0.144,-0.039]]],"holes":[[[0.085,-0.01],[0.086,-0.006],[0.087,-0.002],[0.088,0.002],[0.09,0.006],[0.092,0.009],[0.095,0.012],[0.098,0.014],[0.101,0.016],[0.104,0.018],[0.108,0.019],[0.111,0.02],[0.115,0.02],[0.12,0.02],[0.124,0.019],[0.128,0.018],[0.131,0.016],[0.135,0.013],[0.138,0.01],[0.139,0.007],[0.141,0.005],[0.142,0.001],[0.143,-0.002],[0.144,-0.006],[0.145,-0.01],[0.085,-0.01]]]},{"outers":[[[0.225,-0.057],[0.223,-0.058],[0.222,-0.058],[0.22,-0.058],[0.219,-0.058],[0.218,-0.058],[0.217,-0.058],[0.216,-0.058],[0.214,-0.058],[0.213,-0.058],[0.212,-0.058],[0.211,-0.057],[0.211,-0.057],[0.21,-0.056],[0.209,-0.056],[0.209,-0.055],[0.208,-0.055],[0.208,-0.054],[0.208,-0.053],[0.207,-0.052],[0.207,-0.051],[0.207,-0.05],[0.207,-0.048],[0.207,-0.046],[0.207,-0.043],[0.207,0.019],[0.225,0.019],[0.225,0.033],[0.207,0.033],[0.207,0.07],[0.189,0.059],[0.189,0.033],[0.176,0.033],[0.176,0.019],[0.189,0.019],[0.189,-0.042],[0.189,-0.047],[0.189,-0.052],[0.189,-0.056],[0.19,-0.059],[0.19,-0.062],[0.191,-0.064],[0.192,-0.065],[0.193,-0.067],[0.194,-0.068],[0.195,-0.069],[0.197,-0.071],[0.199,-0.072],[0.2,-0.073],[0.203,-0.073],[0.205,-0.074],[0.208,-0.075],[0.211,-0.075],[0.214,-0.075],[0.216,-0.075],[0.218,-0.075],[0.22,-0.074],[0.222,-0.074],[0.225,-0.074],[0.227,-0.073],[0.225,-0.057]]],"holes":[]},{"outers":[[[0.315,-0.039],[0.313,-0.043],[0.312,-0.046],[0.31,-0.049],[0.308,-0.052],[0.306,-0.054],[0.304,-0.056],[0.301,-0.057],[0.299,-0.059],[0.296,-0.06],[0.293,-0.061],[0.29,-0.061],[0.287,-0.061],[0.283,-0.061],[0.279,-0.06],[0.275,-0.059],[0.271,-0.057],[0.268,-0.055],[0.265,-0.052],[0.262,-0.048],[0.26,-0.045],[0.258,-0.04],[0.256,-0.036],[0.255,-0.031],[0.255,-0.025],[0.334,-0.025],[0.334,-0.024],[0.334,-0.023],[0.334,-0.022],[0.334,-0.021],[0.334,-0.021],[0.334,-0.02],[0.334,-0.012],[0.332,-0.004],[0.331,0.003],[0.328,0.01],[0.325,0.015],[0.321,0.02],[0.316,0.025],[0.311,0.029],[0.305,0.031],[0.299,0.033],[0.293,0.035],[0.286,0.035],[0.279,0.035],[0.272,0.033],[0.266,0.031],[0.26,0.028],[0.255,0.025],[0.25,0.02],[0.246,0.015],[0.242,0.009],[0.24,0.002],[0.238,-0.005],[0.237,-0.013],[0.236,-0.021],[0.237,-0.03],[0.238,-0.037],[0.24,-0.044],[0.242,-0.051],[0.246,-0.056],[0.25,-0.062],[0.255,-0.066],[0.26,-0.069],[0.266,-0.072],[0.272,-0.074],[0.279,-0.075],[0.287,-0.076],[0.293,-0.076],[0.298,-0.075],[0.304,-0.074],[0.308,-0.072],[0.313,-0.07],[0.317,-0.067],[0.321,-0.064],[0.324,-0.06],[0.327,-0.056],[0.33,-0.052],[0.332,-0.047],[0.333,-0.042],[0.315,-0.039]]],"holes":[[[0.256,-0.01],[0.256,-0.006],[0.257,-0.002],[0.259,0.002],[0.26,0.006],[0.263,0.009],[0.265,0.012],[0.268,0.014],[0.271,0.016],[0.275,0.018],[0.278,0.019],[0.282,0.02],[0.286,0.02],[0.29,0.02],[0.295,0.019],[0.298,0.018],[0.302,0.016],[0.305,0.013],[0.308,0.01],[0.31,0.007],[0.311,0.005],[0.313,0.001],[0.314,-0.002],[0.315,-0.006],[0.315,-0.01],[0.256,-0.01]]]},{"outers":[[[0.425,-0.035],[0.424,-0.039],[0.423,-0.043],[0.422,-0.046],[0.42,-0.049],[0.418,-0.052],[0.416,-0.055],[0.414,-0.057],[0.411,-0.058],[0.408,-0.059],[0.405,-0.06],[0.402,-0.061],[0.398,-0.061],[0.394,-0.061],[0.39,-0.06],[0.387,-0.059],[0.383,-0.057],[0.38,-0.054],[0.377,-0.051],[0.375,-0.048],[0.373,-0.044],[0.371,-0.039],[0.37,-0.033],[0.369,-0.027],[0.369,-0.02],[0.369,-0.014],[0.37,-0.008],[0.371,-0.002],[0.373,0.003],[0.375,0.007],[0.377,0.01],[0.38,0.013],[0.384,0.016],[0.387,0.018],[0.391,0.019],[0.395,0.02],[0.399,0.02],[0.402,0.02],[0.405,0.02],[0.408,0.019],[0.41,0.018],[0.413,0.016],[0.415,0.015],[0.417,0.013],[0.419,0.011],[0.42,0.008],[0.422,0.005],[0.423,0.002],[0.424,-0.001],[0.441,0.001],[0.44,0.007],[0.438,0.011],[0.436,0.016],[0.433,0.02],[0.43,0.023],[0.427,0.026],[0.423,0.029],[0.419,0.031],[0.414,0.033],[0.41,0.034],[0.404,0.035],[0.399,0.035],[0.394,0.035],[0.39,0.034],[0.386,0.033],[0.381,0.032],[0.377,0.03],[0.373,0.029],[0.37,0.026],[0.366,0.023],[0.363,0.02],[0.361,0.017],[0.358,0.013],[0.356,0.009],[0.354,0.005],[0.353,0.0],[0.352,-0.005],[0.351,-0.01],[0.351,-0.015],[0.35,-0.021],[0.351,-0.029],[0.352,-0.037],[0.354,-0.044],[0.356,-0.051],[0.36,-0.057],[0.364,-0.062],[0.368,-0.066],[0.373,-0.07],[0.379,-0.072],[0.385,-0.074],[0.392,-0.075],[0.399,-0.076],[0.404,-0.076],[0.41,-0.075],[0.415,-0.073],[0.419,-0.071],[0.424,-0.069],[0.428,-0.066],[0.432,-0.062],[0.435,-0.058],[0.438,-0.053],[0.44,-0.048],[0.442,-0.043],[0.443,-0.037],[0.425,-0.035]]],"holes":[]},{"outers":[[[0.497,-0.057],[0.496,-0.058],[0.494,-0.058],[0.493,-0.058],[0.492,-0.058],[0.491,-0.058],[0.49,-0.058],[0.488,-0.058],[0.487,-0.058],[0.486,-0.058],[0.485,-0.058],[0.484,-0.057],[0.483,-0.057],[0.483,-0.056],[0.482,-0.056],[0.482,-0.055],[0.481,-0.055],[0.481,-0.054],[0.48,-0.053],[0.48,-0.052],[0.48,-0.051],[0.48,-0.05],[0.479,-0.048],[0.479,-0.046],[0.479,-0.043],[0.479,0.019],[0.497,0.019],[0.497,0.033],[0.479,0.033],[0.479,0.07],[0.461,0.059],[0.461,0.033],[0.448,0.033],[0.448,0.019],[0.461,0.019],[0.461,-0.042],[0.462,-0.047],[0.462,-0.052],[0.462,-0.056],[0.462,-0.059],[0.463,-0.062],[0.464,-0.064],[0.464,-0.065],[0.465,-0.067],[0.467,-0.068],[0.468,-0.069],[0.47,-0.071],[0.471,-0.072],[0.473,-0.073],[0.475,-0.073],[0.478,-0.074],[0.48,-0.075],[0.483,-0.075],[0.486,-0.075],[0.488,-0.075],[0.491,-0.075],[0.493,-0.074],[0.495,-0.074],[0.498,-0.074],[0.5,-0.073],[0.497,-0.057]]],"holes":[]}]};
+
+function polyPointsToPath(pts, cx, cy, scale, reverse = false) {
+  const arr = reverse ? [...pts].reverse() : pts;
+  const p = new THREE.Path();
+  arr.forEach(([x, y], i) => {
+    const wx = cx + x * scale, wy = cy + y * scale;
+    if (i === 0) p.moveTo(wx, wy);
+    else p.lineTo(wx, wy);
+  });
+  p.closePath();
+  return p;
+}
+function polyPointsToShape(pts, cx, cy, scale, reverse = false) {
+  const arr = reverse ? [...pts].reverse() : pts;
+  const s = new THREE.Shape();
+  arr.forEach(([x, y], i) => {
+    const wx = cx + x * scale, wy = cy + y * scale;
+    if (i === 0) s.moveTo(wx, wy);
+    else s.lineTo(wx, wy);
+  });
+  s.closePath();
+  return s;
+}
+function addEngravedFrontPlate(grp, makeBaseShapeFn, baseZ, totalThick, shellCol, op, overrideCfg = null, screenRegion = null) {
+  const useLogo = overrideCfg ? overrideCfg.include_logo : cfg.include_logo;
+  const logoW = overrideCfg ? overrideCfg.logo_w : cfg.logo_w;
+  const logoX = overrideCfg ? overrideCfg.logo_x : cfg.logo_x;
+  const logoY = overrideCfg ? overrideCfg.logo_y : cfg.logo_y;
+  const rawDepth = overrideCfg ? overrideCfg.logo_depth : cfg.logo_depth;
+  const topZ = baseZ + totalThick;
+  const depth = useLogo ? Math.min(totalThick - 0.6, Math.max(0.2, rawDepth)) : 0;
+  const hasLogo = useLogo && depth > 0.15;
+  const zLogo = topZ - depth;
+
+  const scrWall = screenRegion ? Math.max(0.6, screenRegion.scrWall) : totalThick;
+  const hasThinPocket = !!screenRegion && scrWall < totalThick - 0.02;
+  const hasThickPad = !!screenRegion && scrWall > totalThick + 0.02;
+  const zScr = topZ - scrWall;
+
+  // 按 Z 方向分层切片构建，保证屏幕区域减薄槽与 Logo 凹刻互不重叠、100% 流形免支撑
+  const zPts = [baseZ, topZ];
+  if (hasThinPocket) zPts.push(zScr);
+  if (hasLogo) zPts.push(zLogo);
+  zPts.sort((a, b) => a - b);
+  const uniqZ = [zPts[0]];
+  for (let i = 1; i < zPts.length; i++) {
+    if (zPts[i] - uniqZ[uniqZ.length - 1] > 1e-4) uniqZ.push(zPts[i]);
+  }
+
+  for (let i = 0; i < uniqZ.length - 1; i++) {
+    const za = uniqZ[i], zb = uniqZ[i + 1];
+    const dz = zb - za;
+    const inPocket = hasThinPocket && zb <= zScr + 1e-4;
+    const inLogo = hasLogo && za >= zLogo - 1e-4;
+    const s = makeBaseShapeFn(inPocket);
+    if (inLogo) {
+      LOGO_DATA.glyphs.forEach(g => {
+        g.outers.forEach(o => s.holes.push(polyPointsToPath(o, logoX, logoY, logoW, true)));
+      });
+    }
+    const mesh = extrude(s, dz, shellCol, op);
+    mesh.position.z = za;
+    grp.add(mesh);
+  }
+
+  // 若屏幕区域壁厚大于外壳壁厚，则在 H589 区域内侧向下补厚（倒扣打印同样 0 悬空）
+  if (hasThickPad && screenRegion.pocket) {
+    const pk = screenRegion.pocket;
+    const extraH = scrWall - totalThick;
+    const padShape = roundedRectShape(pk.w, pk.d, 0, pk.cx, pk.cy);
+    padShape.holes.push(holeRectPath(screenRegion.scrWinW, screenRegion.scrWinD, screenRegion.scrWinR, screenRegion.glassCx, screenRegion.glassCy));
+    const padMesh = extrude(padShape, extraH, shellCol, op);
+    padMesh.position.z = baseZ - extraH;
+    grp.add(padMesh);
+  }
+
+  if (hasLogo) {
+    // 字内封闭孤岛（如 R/D/e 内部小岛），生根于 zLogo 并齐平外表面
+    LOGO_DATA.glyphs.forEach(g => {
+      g.holes.forEach(h => {
+        const islShape = polyPointsToShape(h, logoX, logoY, logoW, true);
+        const isl = extrude(islShape, depth, shellCol, op);
+        isl.position.z = zLogo;
+        grp.add(isl);
+      });
+    });
+
+    // 仅用于 3D 视口高对比度预览（不导出到 STL）
+    LOGO_DATA.glyphs.forEach(g => {
+      g.outers.forEach(o => {
+        const inkShape = polyPointsToShape(o, logoX, logoY, logoW, false);
+        g.holes.forEach(h => inkShape.holes.push(polyPointsToPath(h, logoX, logoY, logoW, false)));
+        const ink = extrude(inkShape, 0.04, 0x7c2d12, 0.92);
+        ink.position.z = zLogo + 0.01;
+        ink.userData.noExport = true;
+        grp.add(ink);
+      });
+    });
+  }
+}
+function extrude(shape, depth, color, opacity = 1) {
+  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 24 });
+  return new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color, transparent: opacity < 1, opacity, side: THREE.DoubleSide, depthWrite: opacity >= 0.99 }));
+}
+function makeSolidBox(w, d, h, x, y, z, color, opacity = 1, edgeColor = 0x0f172a) {
+  const grp = new THREE.Group();
+  const geo = new THREE.BoxGeometry(w, d, h);
+  grp.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 0.99 })));
+  if (edgeColor !== null) {
+    grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),
+      new THREE.LineBasicMaterial({ color: edgeColor, transparent: opacity < 1, opacity: 0.45 })));
+  }
+  grp.position.set(x, y, z + h / 2);
+  return grp;
+}
+function makeCyl(rTop, rBot, h, x, y, z, color, rotX = 0, rotZ = 0, seg = 24) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, seg), new THREE.MeshPhongMaterial({ color }));
+  mesh.rotation.x = rotX; mesh.rotation.z = rotZ; mesh.position.set(x, y, z);
+  return mesh;
+}
+function makeLabelSprite(text, x, y, z) {
+  const c = document.createElement("canvas"); c.width = 280; c.height = 48;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "rgba(15, 23, 42, 0.9)"; ctx.fillRect(6, 6, 268, 36);
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.5)"; ctx.lineWidth = 2; ctx.strokeRect(6, 6, 268, 36);
+  ctx.fillStyle = "#f8fafc"; ctx.font = "bold 19px Microsoft YaHei, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, 140, 24);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  sp.position.set(x, y, z); sp.scale.set(24, 4.2, 1);
+  return sp;
+}
+
+// 4边一体定位框（贴在底面或内顶面上，可选隐藏某边方便插线/插卡；开口侧不额外外延壁厚避免与邻件干涉）
+function buildCradleFrame(cx, cy, iw, id, zMin, zMax, thick, color, op, sides = {}) {
+  const g = new THREE.Group();
+  const h = Math.max(1.0, zMax - zMin);
+  const leftOff = sides.noLeft ? 0 : thick;
+  const rightOff = sides.noRight ? 0 : thick;
+  const barW = iw + leftOff + rightOff;
+  const barCx = cx + (rightOff - leftOff) / 2;
+  if (!sides.noTop)   g.add(makeSolidBox(barW, thick, h, barCx, cy + id/2 + thick/2, zMin, color, op, 0x0f172a));
+  if (!sides.noBot)   g.add(makeSolidBox(barW, thick, h, barCx, cy - id/2 - thick/2, zMin, color, op, 0x0f172a));
+  if (!sides.noLeft)  g.add(makeSolidBox(thick, id, h, cx - iw/2 - thick/2, cy, zMin, color, op, 0x0f172a));
+  if (!sides.noRight) g.add(makeSolidBox(thick, id, h, cx + iw/2 + thick/2, cy, zMin, color, op, 0x0f172a));
+  return g;
+}
+
+// ================== 1. 后底盖（纯平板 + 4角M2.5通孔 + 企口止口 + 向上顶紧柱） ==================
+// 打印时底面 Z=0 朝下平贴热床；拆后盖检修时不会拉扯前壳里的电池与主板连线！
+function buildBackCover(W, D, splitZ, wall, R) {
+  const grp = new THREE.Group();
+  const col = 0x10b981;
+
+  // 1.1 平底板 (默认 2.8mm 足够吃进 M2.5 沉头螺丝锥孔，可调 back_plate_h / screw_hole_r)
+  const backPlateH = cfg.back_plate_h;
+  const baseShape = roundedRectShape(W, D, R);
+  const screwOffsetX = W / 2 - wall - 4.2;
+  const screwOffsetY = D / 2 - wall - 4.2;
+  const corners = [
+    [-screwOffsetX, -screwOffsetY], [screwOffsetX, -screwOffsetY],
+    [-screwOffsetX, screwOffsetY],  [screwOffsetX, screwOffsetY]
+  ];
+  corners.forEach(([sx, sy]) => baseShape.holes.push(holeCirclePath(cfg.screw_hole_r, sx, sy)));
+  grp.add(extrude(baseShape, backPlateH, col, 1));
+
+  // 1.2 四边分段定位止口条 (精准避开四角螺柱，间隙通过 lip_gap 调节)
+  const lipColor = cfg.show_screws ? 0xfbbf24 : col;
+  const lipThick = 1.6, lipH = 1.8;
+  const lipSpanX = Math.max(20, W - 2*wall - 22.0);
+  const lipSpanY = Math.max(20, D - 2*wall - 22.0);
+  const lipPosX = W/2 - wall - cfg.lip_gap - lipThick/2;
+  const lipPosY = D/2 - wall - cfg.lip_gap - lipThick/2;
+  grp.add(makeSolidBox(lipSpanX, lipThick, lipH, 0, -lipPosY, backPlateH, lipColor, 1, 0x0f172a));
+  grp.add(makeSolidBox(lipSpanX, lipThick, lipH, 0, +lipPosY, backPlateH, lipColor, 1, 0x0f172a));
+  grp.add(makeSolidBox(lipThick, lipSpanY, lipH, -lipPosX, 0, backPlateH, lipColor, 1, 0x0f172a));
+  grp.add(makeSolidBox(lipThick, lipSpanY, lipH, +lipPosX, 0, backPlateH, lipColor, 1, 0x0f172a));
+
+  // 1.3 ★★★ 后底盖向上生长的防按压顶紧柱（顶住开关/H589/各模块及前壳电池背面，按压和晃动都不松脱！）★★★
+  if (cfg.show_back_pillars) {
+    const H = cfg.box_h;
+    const innerTopZ = H - wall;
+    const glassTopZ = H - cfg.glass_recess;
+    const pilCol = 0x34d399;
+    function addPillar(w, d, topZ, x, y) {
+      const h = topZ - backPlateH;
+      if (h > 1.0) grp.add(makeSolidBox(w, d, h, x, y, backPlateH, pilCol, 1, 0x064e3b));
+    }
+    // (1) 自锁开关正背后实心顶柱（避开上下7mm触点，顶住 12×8 底座背面，按开关绝不倒退）
+    addPillar(5.5, 9.5, innerTopZ - cfg.sw_h - 0.3, cfg.sw_x, cfg.sw_y);
+    // (2) H589 左中(屏蔽罩/排针后) & 右端(Type-C旁PCB后) 双顶柱：随 h589_h 自适应退让，确保不顶歪主板
+    const h589PinZ = Math.min(glassTopZ - 7.8, glassTopZ - cfg.h589_h);
+    const h589PcbZ = Math.min(glassTopZ - 5.8, glassTopZ - cfg.h589_h + 2.0);
+    addPillar(8.0, 8.0, h589PinZ - 1.0, cfg.h589_x - 16.0, cfg.h589_y);
+    addPillar(8.0, 14.0, h589PcbZ - 0.8, cfg.h589_x + 19.5, cfg.h589_y);
+    // (3) M800ZG / GPS / 喇叭背部顶紧柱（合盖即把所有前壳器件双向夹死，无需胶水也能牢牢固定）
+    addPillar(8.0, 8.0, (innerTopZ - cfg.m800_h) - 1.0, cfg.m800_x, cfg.m800_y);
+    addPillar(8.0, 8.0, (innerTopZ - cfg.gps_h) - 1.0, cfg.gps_x, cfg.gps_y);
+    if (cfg.include_buzzer) {
+      addPillar(8.0, 6.0, (innerTopZ - cfg.buz_h) - 1.0, cfg.buz_x, cfg.buz_y);
+    }
+    // (4) 5000mAh 电池背部双压紧支撑柱（前壳装入电池后，合盖贴 1mm 泡棉从背部均匀压牢电芯）
+    const batBackZ = (innerTopZ - cfg.bat_h) - 1.0;
+    addPillar(10.0, 22.0, batBackZ, cfg.bat_x - 16.0, cfg.bat_y);
+    addPillar(10.0, 22.0, batBackZ, cfg.bat_x + 16.0, cfg.bat_y);
+  }
+
+  return grp;
+}
+
+// ================== 2. 前主壳（主体外壳 + 内壁原生定位浅卡槽，倒扣桌面焊接+倒扣打印） ==================
+// 打印/装配时：正面屏幕窗朝下平放，所有器件卡槽口朝上敞开！
+function buildFrontChassis(W, D, H, splitZ, wall, R) {
+  const grp = new THREE.Group();
+  const shellCol = 0xee6c4d;
+  const op = cfg.front_opacity;
+  const innerTopZ = H - wall; // 19.6mm
+
+  // 2.1 正面板 (Z = H-wall .. H)：屏幕显示区域内侧单独按 scr_wall (默认 1.5mm) 调整壁厚，正面保持纯平 0 悬空；可选前表面 RID Detect 凹刻 Logo
+  const glassCenterX = getH589GlassCenterX(W);
+  const scrPocket = getH589PocketBounds(W, D, wall);
+  function makeFrontPanelBaseShape(useScrPocket = false) {
+    const s = roundedRectShape(W, D, R);
+    if (useScrPocket) {
+      s.holes.push(holeRectPath(scrPocket.w, scrPocket.d, 0, scrPocket.cx, scrPocket.cy));
+    } else {
+      s.holes.push(holeRectPath(cfg.scr_win_w, cfg.scr_win_d, cfg.scr_win_r, glassCenterX, cfg.h589_y));
+    }
+    s.holes.push(holeCirclePath(cfg.sw_collar_dia / 2, cfg.sw_x, cfg.sw_y));
+    if (cfg.include_buzzer) {
+      for (let ix = -1; ix <= 1; ix++) {
+        for (let iy = -1; iy <= 1; iy++) {
+          s.holes.push(holeCirclePath(
+            cfg.buz_sound_r,
+            (cfg.buz_x + cfg.buz_sound_dx) + ix * cfg.buz_sound_pitch,
+            cfg.buz_y + iy * cfg.buz_sound_pitch
+          ));
+        }
+      }
+    }
+    return s;
+  }
+  addEngravedFrontPlate(grp, makeFrontPanelBaseShape, innerTopZ, wall, shellCol, op, null, {
+    scrWall: cfg.scr_wall,
+    pocket: scrPocket,
+    scrWinW: cfg.scr_win_w,
+    scrWinD: cfg.scr_win_d,
+    scrWinR: cfg.scr_win_r,
+    glassCx: glassCenterX,
+    glassCy: cfg.h589_y
+  });
+
+  // 2.2 四周侧壁与螺柱从 back_plate_h 起步，合盖后直接严密坐在后底盖平面上
+  const seatZ = cfg.back_plate_h;
+  const wallH = innerTopZ - seatZ;
+  const innerR = Math.max(1.0, R - wall);
+  [
+    { cx: W/2 - R,  cy: D/2 - R,  a0: 0,           a1: Math.PI/2 },
+    { cx: -W/2 + R, cy: D/2 - R,  a0: Math.PI/2,   a1: Math.PI },
+    { cx: -W/2 + R, cy: -D/2 + R, a0: Math.PI,     a1: Math.PI*1.5 },
+    { cx: W/2 - R,  cy: -D/2 + R, a0: Math.PI*1.5, a1: Math.PI*2 }
+  ].forEach(c => {
+    const cs = new THREE.Shape();
+    cs.absarc(c.cx, c.cy, R, c.a0, c.a1, false);
+    cs.absarc(c.cx, c.cy, innerR, c.a1, c.a0, true);
+    cs.closePath();
+    const cm = extrude(cs, wallH, shellCol, op);
+    cm.position.z = seatZ; grp.add(cm);
+  });
+
+  const leftLen = D - 2 * R, frontLen = W - 2 * R;
+  // 左壁 (-X) & 前壁 (-Y) 为整块实心壁
+  grp.add(makeSolidBox(wall, leftLen, wallH, -W/2 + wall/2, 0, seatZ, shellCol, op, null));
+  grp.add(makeSolidBox(frontLen, wall, wallH, 0, -D/2 + wall/2, seatZ, shellCol, op, null));
+
+  // 顶壁 (+Y)：可选左上角 SMA 天线孔 + 内壁局部加厚块 (连至内顶面 innerTopZ，倒扣打印 0 悬空)
+  const backShape = new THREE.Shape();
+  backShape.moveTo(-frontLen/2, 0); backShape.lineTo(frontLen/2, 0);
+  backShape.lineTo(frontLen/2, wallH); backShape.lineTo(-frontLen/2, wallH); backShape.closePath();
+  const smaLocalZ = cfg.sma_z - seatZ, smaR = cfg.sma_dia / 2;
+  const makeSmaHole = (cx, cy) => cfg.sma_d_flat
+    ? holeDFlatCirclePath(smaR, cfg.sma_flat_w, cx, cy)
+    : holeCirclePath(smaR, cx, cy);
+  if (cfg.include_sma_hole) {
+    if (smaLocalZ - smaR > 1.0 && smaLocalZ + smaR < wallH - 1.2 && Math.abs(cfg.sma_x) < frontLen/2 - 5) {
+      backShape.holes.push(makeSmaHole(cfg.sma_x, smaLocalZ));
+    }
+  }
+  const backMesh = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(backShape, { depth: wall, bevelEnabled: false, curveSegments: 24 }),
+    new THREE.MeshPhongMaterial({ color: shellCol, transparent: op < 1, opacity: op, depthWrite: op >= 0.99 })
+  );
+  backMesh.rotation.x = Math.PI / 2;
+  backMesh.position.set(0, D/2, seatZ);
+  grp.add(backMesh);
+
+  if (cfg.include_sma_hole) {
+    const extraSma = Math.max(0, cfg.sma_wall_thick - wall);
+    if (extraSma > 0.05) {
+      // 从 Z = 5.0mm (避开后盖 4.6mm 止口) 一直长到前壳内顶面 innerTopZ=19.6mm，倒扣打印完全生根在顶板上！
+      const bossMinZ = 5.0;
+      const bossH = Math.max(4.0, innerTopZ - bossMinZ);
+      const bossW = 15.0;
+      const bShape = new THREE.Shape();
+      bShape.moveTo(-bossW/2, 0); bShape.lineTo(bossW/2, 0);
+      bShape.lineTo(bossW/2, bossH); bShape.lineTo(-bossW/2, bossH); bShape.closePath();
+      const holeY = cfg.sma_z - bossMinZ;
+      const hexR = (cfg.sma_hex_af / 2) / Math.cos(Math.PI / 6);
+      const cutR = cfg.sma_hex_pocket ? hexR : smaR;
+      if (holeY - cutR > 0.6 && holeY + cutR < bossH - 0.6) {
+        bShape.holes.push(cfg.sma_hex_pocket ? holeHexPath(cfg.sma_hex_af, 0, holeY) : makeSmaHole(0, holeY));
+      }
+      const bossMesh = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(bShape, { depth: extraSma, bevelEnabled: false, curveSegments: 24 }),
+        new THREE.MeshPhongMaterial({ color: 0xf59e0b, transparent: op < 1, opacity: Math.min(1, op + 0.15) })
+      );
+      bossMesh.rotation.x = Math.PI / 2;
+      bossMesh.position.set(cfg.sma_x, D/2 - wall, bossMinZ);
+      grp.add(bossMesh);
+    }
+  }
+
+  // 右壁 (+X)：Type-C 接口孔 (扩大到 13.0×6.0mm) + 右下/左下 LED 状态指示灯小孔
+  const rightShape = new THREE.Shape();
+  rightShape.moveTo(-leftLen/2, 0); rightShape.lineTo(leftLen/2, 0);
+  rightShape.lineTo(leftLen/2, wallH); rightShape.lineTo(-leftLen/2, wallH); rightShape.closePath();
+  const glassTopZ = H - cfg.glass_recess;
+  const usbcWorldZ = glassTopZ - cfg.usbc_offset_z;
+  const usbcLocalZ = usbcWorldZ - seatZ;
+  if (usbcLocalZ > 2.5 && usbcLocalZ < wallH - 2.6 && Math.abs(cfg.h589_y) < leftLen/2 - 8) {
+    rightShape.holes.push(holeRectPath(cfg.usbc_w, cfg.usbc_h, cfg.usbc_r, cfg.h589_y, usbcLocalZ));
+  }
+  if (cfg.include_led_hole) {
+    const ledLocalY = cfg.h589_y + cfg.led_dy;
+    const ledLocalZ = usbcLocalZ + cfg.led_dz;
+    const ledR = cfg.led_dia / 2;
+    if (ledLocalZ - ledR > 0.8 && ledLocalZ + ledR < wallH - 0.8 && Math.abs(ledLocalY) < leftLen / 2 - 4.0) {
+      rightShape.holes.push(holeCirclePath(ledR, ledLocalY, ledLocalZ));
+    }
+  }
+  const rightMesh = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(rightShape, { depth: wall, bevelEnabled: false, curveSegments: 16 }),
+    new THREE.MeshPhongMaterial({ color: shellCol, transparent: op < 1, opacity: op, depthWrite: op >= 0.99 })
+  );
+  rightMesh.rotation.order = "ZXY"; rightMesh.rotation.x = Math.PI / 2; rightMesh.rotation.z = Math.PI / 2;
+  rightMesh.position.set(W/2 - wall, 0, seatZ);
+  grp.add(rightMesh);
+
+  // 2.3 四角 M2.5 螺母立柱 (从正面板内壁一直向下长到 Z=seatZ=2.8，紧压在后盖上)
+  const screwOffsetX = W/2 - wall - 4.2, screwOffsetY = D/2 - wall - 4.2;
+  const bossCol = cfg.show_screws ? 0x38bdf8 : shellCol;
+  [
+    [-screwOffsetX, -screwOffsetY], [screwOffsetX, -screwOffsetY],
+    [-screwOffsetX, screwOffsetY],  [screwOffsetX, screwOffsetY]
+  ].forEach(([sx, sy]) => {
+    const bs = new THREE.Shape(); bs.absarc(0, 0, 3.4, 0, Math.PI * 2, false);
+    bs.holes.push(holeCirclePath(cfg.boss_hole_r, 0, 0));
+    const bm = extrude(bs, wallH, bossCol, Math.min(1, op + 0.2));
+    bm.position.set(sx, sy, seatZ); grp.add(bm);
+  });
+
+  // 2.4 ★★★ 前壳内壁原生卡槽：倒扣在桌上时全部朝天敞开，器件落槽自动固定，排针焊盘朝天直焊！ ★★★
+  if (cfg.show_cradles) {
+    const tol = cfg.cradle_tol;
+    const cw = cfg.cradle_wall;
+    const d = cfg.cradle_depth;
+    const cradleCol = 0xf59e0b;
+    const cradleOp = Math.min(1, op + 0.2);
+
+    // (1) H589 固定框 (右端留空让 Type-C 直穿侧壁，框深 6.5mm；左端加厚 1.5mm 抗推加强筋至总厚 3.5mm，插拔Type-C绝不后移松动!)
+    grp.add(buildCradleFrame(
+      cfg.h589_x, cfg.h589_y, cfg.h589_w + 2*tol, cfg.h589_d + 2*tol,
+      innerTopZ - 6.5, innerTopZ, cw, cradleCol, cradleOp,
+      { noRight: true }
+    ));
+    const h589ThrustX = cfg.h589_x - (cfg.h589_w + 2*tol)/2 - cw - 0.75;
+    grp.add(makeSolidBox(1.5, 22.0, 6.5, h589ThrustX, cfg.h589_y, innerTopZ - 6.5, cradleCol, cradleOp, 0x0f172a));
+
+    // (2) M800ZG 固定框 (朝左开口方便引线与插 SIM 卡，焊盘朝天直接焊!)
+    grp.add(buildCradleFrame(
+      cfg.m800_x, cfg.m800_y, cfg.m800_w + 2*tol, cfg.m800_d + 2*tol,
+      innerTopZ - d, innerTopZ, cw, cradleCol, cradleOp,
+      { noLeft: true }
+    ));
+
+    // (3) GPS 陶瓷天线固定框 (朝下开口引出同轴细线，位于左上角无遮挡)
+    grp.add(buildCradleFrame(
+      cfg.gps_x, cfg.gps_y, cfg.gps_w + 2*tol, cfg.gps_d + 2*tol,
+      innerTopZ - 4.2, innerTopZ, cw, cradleCol, cradleOp,
+      { noBot: true }
+    ));
+
+    // (4) 自锁开关固定框 (沿±X左右两面夹死8×12底座，±Y长端完全敞开让左右各7mm金属触点自由伸出!)
+    grp.add(buildCradleFrame(
+      cfg.sw_x, cfg.sw_y, cfg.sw_w + 2*tol, cfg.sw_d + 2*tol,
+      innerTopZ - 5.5, innerTopZ, cw, cradleCol, cradleOp,
+      { noTop: true, noBot: true }
+    ));
+
+    // (5) 蜂鸣器/喇叭固定框 (右侧开口引出3根排针线，其余三边卡牢 PCB)
+    if (cfg.include_buzzer) {
+      grp.add(buildCradleFrame(
+        cfg.buz_x, cfg.buz_y, cfg.buz_w + 2*tol, cfg.buz_d + 2*tol,
+        innerTopZ - d, innerTopZ, cw, cradleCol, cradleOp,
+        { noRight: true }
+      ));
+    }
+
+    // (6) 5000mAh 电池专属机械定位框（生根于前壳内顶面，深 6.0mm，上缘中间留出线口接上方主板）
+    grp.add(buildCradleFrame(
+      cfg.bat_x, cfg.bat_y, cfg.bat_w + 2*tol, cfg.bat_d + 2*tol,
+      innerTopZ - 6.0, innerTopZ, cw, cradleCol, cradleOp,
+      { noTop: true }
+    ));
+    const batTopEdgeY = cfg.bat_y + (cfg.bat_d + 2*tol)/2 + cw/2;
+    grp.add(makeSolidBox(12.0, cw, 6.0, cfg.bat_x - 24.0, batTopEdgeY, innerTopZ - 6.0, cradleCol, cradleOp, 0x0f172a));
+    grp.add(makeSolidBox(12.0, cw, 6.0, cfg.bat_x + 24.0, batTopEdgeY, innerTopZ - 6.0, cradleCol, cradleOp, 0x0f172a));
+  }
+
+  return grp;
+}
+
+// ================== 3. 硬件装配示意 ==================
+function buildDetailedParts(W, D, H, wall) {
+  const grp = new THREE.Group();
+  const innerTopZ = H - wall; // 19.6mm
+
+  // H589 (玻璃顶面嵌在正面护边内 glassTopZ = H - glass_recess，黑玻璃右外廓距右壳边 5.5mm)
+  const glassTopZ = H - cfg.glass_recess;
+  const hGrp = new THREE.Group();
+  const glassCx = getH589GlassCenterX(W);
+  const glassVisW = Math.max(40.0, cfg.scr_win_w - 1.4);
+  const glassShape = roundedRectShape(glassVisW, cfg.h589_d, cfg.scr_win_r, 0, 0);
+  const glassMesh = extrude(glassShape, 4.2, 0x0f172a, 1);
+  glassMesh.position.set(glassCx, cfg.h589_y, glassTopZ - 4.2);
+  hGrp.add(glassMesh);
+  hGrp.add(makeSolidBox(42.0, 23.0, 0.25, glassCx - 2.0, cfg.h589_y, glassTopZ + 0.05, 0x0284c7, 1, 0x7dd3fc));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.2, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+  ring.position.set(glassCx + glassVisW / 2 - 4.5, cfg.h589_y, glassTopZ + 0.15);
+  hGrp.add(ring);
+  hGrp.add(makeSolidBox(cfg.h589_w, 25.5, 1.6, cfg.h589_x, cfg.h589_y, glassTopZ - 5.8, 0x111827, 1, 0x475569));
+  // 背面排针焊盘区示意 (金黄色)
+  hGrp.add(makeSolidBox(42.0, 3.0, 2.0, cfg.h589_x - 4.0, cfg.h589_y + 9.5, glassTopZ - 7.8, 0xfbbf24, 1, null));
+  hGrp.add(makeSolidBox(42.0, 3.0, 2.0, cfg.h589_x - 4.0, cfg.h589_y - 9.5, glassTopZ - 7.8, 0xfbbf24, 1, null));
+  // Type-C 母座中心位于屏幕玻璃顶面下方 usbc_offset_z (5.0mm)
+  const usbcWorldZ = glassTopZ - cfg.usbc_offset_z;
+  hGrp.add(makeSolidBox(7.5, 9.0, 3.2, cfg.h589_x + cfg.h589_w/2 - 2.0, cfg.h589_y, usbcWorldZ - 1.6, 0xe2e8f0, 1, 0x64748b));
+  grp.add(hGrp);
+
+  // M800ZG (贴前壳内壁，示意图内微缩 0.12mm 消除透明壳同面 Z-fighting 频闪，完全不影响导出的 STL)
+  const mZ = innerTopZ - cfg.m800_h - 0.12;
+  grp.add(makeSolidBox(cfg.m800_w, cfg.m800_d, cfg.m800_h, cfg.m800_x, cfg.m800_y, mZ, 0x1d4ed8, 1, 0x60a5fa));
+  grp.add(makeSolidBox(20.0, 3.0, 1.2, cfg.m800_x, cfg.m800_y - 11.0, mZ - 0.8, 0xfbbf24, 1, null));
+
+  // GPS 陶瓷天线 (同上，示意图微偏 0.12mm 消频闪)
+  grp.add(makeSolidBox(cfg.gps_w, cfg.gps_d, cfg.gps_h, cfg.gps_x, cfg.gps_y, innerTopZ - cfg.gps_h - 0.12, 0xf1f5f9, 1, 0x94a3b8));
+
+  // 自锁开关 1:1 三段真实建模 (12×8底座 + ±Y各7mm金触点 + Ø7mm中段嵌壳 + Ø4mm按钮突出)
+  const swBaseZ = innerTopZ - cfg.sw_h - 0.10;
+  grp.add(makeSolidBox(cfg.sw_w, cfg.sw_d, cfg.sw_h, cfg.sw_x, cfg.sw_y, swBaseZ, 0x1f2937, 1, 0x6b7280));
+  grp.add(makeSolidBox(1.8, cfg.sw_d + 2 * cfg.sw_lug_len, 0.7, cfg.sw_x, cfg.sw_y, swBaseZ + 1.2, 0xd97706, 1, null));
+  grp.add(makeCyl(3.5, 3.5, cfg.sw_collar_h, cfg.sw_x, cfg.sw_y, innerTopZ + cfg.sw_collar_h/2, 0x111827, Math.PI/2));
+  grp.add(makeCyl(cfg.sw_btn_dia/2, cfg.sw_btn_dia/2, 3.5, cfg.sw_x, cfg.sw_y, innerTopZ + cfg.sw_collar_h + 1.5, 0x111827, Math.PI/2));
+
+  // 蜂鸣器/喇叭 (横放：PCB + 朝前出音筒 + 朝天3P焊盘)
+  if (cfg.include_buzzer) {
+    grp.add(makeSolidBox(cfg.buz_w, cfg.buz_d, 1.6, cfg.buz_x, cfg.buz_y, innerTopZ - cfg.buz_h + 1.0, 0x0369a1, 1, 0x38bdf8));
+    grp.add(makeCyl(4.8, 4.8, 6.4, cfg.buz_x + cfg.buz_sound_dx, cfg.buz_y, innerTopZ - 3.32, 0x1e293b, Math.PI/2));
+    grp.add(makeSolidBox(3.0, Math.min(8.0, cfg.buz_d - 1.5), 1.5, cfg.buz_x + cfg.buz_w/2 - 4.0, cfg.buz_y, innerTopZ - cfg.buz_h - 0.5, 0xfbbf24, 1, null));
+  }
+
+  // 5000mAh 电池 (装在前主壳左侧下方卡槽内，示意图微偏 0.12mm 消频闪)
+  grp.add(makeSolidBox(cfg.bat_w, cfg.bat_d, cfg.bat_h, cfg.bat_x, cfg.bat_y, innerTopZ - cfg.bat_h - 0.12, 0x16a34a, 0.9, 0x86efac));
+
+  // 顶壁左上角 SMA 天线 (+Y 方向朝上伸出) + 内壁六角螺母示意图
+  if (cfg.include_sma_hole) {
+    const smaY = D / 2;
+    grp.add(makeCyl(3.15, 3.15, 14, cfg.sma_x, smaY + 3.0, cfg.sma_z, 0xf59e0b, 0));
+    if (cfg.sma_hex_pocket) {
+      grp.add(makeCyl(4.6, 4.6, 2.0, cfg.sma_x, smaY - wall - 1.0, cfg.sma_z, 0xd97706, 0, 0, 6));
+    }
+    grp.add(makeCyl(4.5, 5.2, 62, cfg.sma_x, smaY + 40, cfg.sma_z, 0x18181b, 0));
+  }
+
+  // 右侧壁 Type-C 口右下/左下 LED 指示灯示意（内插 1.75mm 透明导光柱效果）
+  if (cfg.include_led_hole) {
+    grp.add(makeCyl(cfg.led_dia / 2, cfg.led_dia / 2, 2.4, W / 2 - wall / 2, cfg.h589_y + cfg.led_dy, usbcWorldZ + cfg.led_dz, 0x22c55e, 0, Math.PI / 2, 16));
+  }
+
+  if (cfg.show_labels) {
+    grp.add(makeLabelSprite("H589 (入前壳槽·背朝天焊)", cfg.h589_x, cfg.h589_y, innerTopZ + 4));
+    grp.add(makeLabelSprite("M800ZG (入前壳槽·焊盘朝天)", cfg.m800_x, cfg.m800_y, innerTopZ + 4));
+    grp.add(makeLabelSprite("GPS (卡前壳朝天收星)", cfg.gps_x, cfg.gps_y, innerTopZ + 4));
+    if (cfg.include_buzzer) {
+      grp.add(makeLabelSprite("喇叭/蜂鸣器(对准出音孔)", cfg.buz_x, cfg.buz_y, innerTopZ + 4));
+    }
+    grp.add(makeLabelSprite("5000mAh (入前壳卡槽)", cfg.bat_x, cfg.bat_y, innerTopZ + 4));
+    grp.add(makeLabelSprite("自锁开关", cfg.sw_x, cfg.sw_y, innerTopZ + 5));
+  }
+  return grp;
+}
+
+function getBounds(w, d, h, x, y, z) {
+  return { minX: x - w/2, maxX: x + w/2, minY: y - d/2, maxY: y + d/2, minZ: z, maxZ: z + h };
+}
+function boxesOverlap(a, b) {
+  return (a.minX < b.maxX - 0.1 && a.maxX > b.minX + 0.1) &&
+         (a.minY < b.maxY - 0.1 && a.maxY > b.minY + 0.1) &&
+         (a.minZ < b.maxZ - 0.1 && a.maxZ > b.minZ + 0.1);
+}
+function checkInterference(W, D, H, wall) {
+  const seatZ = cfg.back_plate_h;
+  const inner = { minX: -W/2 + wall, maxX: W/2 - wall, minY: -D/2 + wall, maxY: D/2 - wall, minZ: seatZ, maxZ: H - wall };
+  const innerTopZ = H - wall;
+  const pad = 2 * (cfg.cradle_tol + cfg.cradle_wall);
+  const glassTopZ = H - cfg.glass_recess;
+  const parts = [
+    { name: "H589(含卡槽)", w: cfg.h589_w + pad/2, d: cfg.h589_d + pad,   h: cfg.h589_h, x: cfg.h589_x - pad/4, y: cfg.h589_y, z: glassTopZ - cfg.h589_h, maxZLimit: H },
+    { name: "M800(含卡槽)", w: cfg.m800_w + pad/2, d: cfg.m800_d + pad,   h: cfg.m800_h, x: cfg.m800_x + pad/4, y: cfg.m800_y, z: innerTopZ - cfg.m800_h },
+    { name: "GPS(含卡槽)",  w: cfg.gps_w + pad,    d: cfg.gps_d + pad/2,  h: cfg.gps_h,  x: cfg.gps_x,          y: cfg.gps_y + pad/4, z: innerTopZ - cfg.gps_h },
+    { name: "自锁开关(含触点)", w: cfg.sw_w + pad, d: cfg.sw_d + 2 * cfg.sw_lug_len, h: cfg.sw_h, x: cfg.sw_x, y: cfg.sw_y, z: innerTopZ - cfg.sw_h },
+    { name: "电池(含卡槽)", w: cfg.bat_w + pad,    d: cfg.bat_d + pad/2,  h: cfg.bat_h,  x: cfg.bat_x,          y: cfg.bat_y - pad/4, z: innerTopZ - cfg.bat_h }
+  ];
+  if (cfg.include_buzzer) {
+    parts.push({ name: "喇叭(含卡槽)", w: cfg.buz_w + pad/2, d: cfg.buz_d + pad, h: cfg.buz_h, x: cfg.buz_x - pad/4, y: cfg.buz_y, z: innerTopZ - cfg.buz_h });
+  }
+  if (cfg.include_sma_hole) {
+    parts.push({ name: "SMA螺母", w: 12, d: 11, h: 12, x: cfg.sma_x, y: D/2 - wall - 5.5, z: cfg.sma_z - 6 });
+  }
+  const screwOffsetX = W/2 - wall - 4.2, screwOffsetY = D/2 - wall - 4.2;
+  [[-screwOffsetX, -screwOffsetY], [screwOffsetX, -screwOffsetY], [-screwOffsetX, screwOffsetY], [screwOffsetX, screwOffsetY]]
+    .forEach(([sx, sy], i) => parts.push({ name: `角螺柱${i+1}`, w: 6.8, d: 6.8, h: H - wall - seatZ, x: sx, y: sy, z: seatZ }));
+
+  const warns = [];
+  const glassCenterX = getH589GlassCenterX(W);
+  const glassRightMargin = W / 2 - (glassCenterX + cfg.scr_win_w / 2);
+  if (glassRightMargin < Math.max(3.0, wall + 0.5)) warns.push("屏幕末端到Type-C口长度过短");
+  if (glassCenterX - cfg.scr_win_w / 2 < cfg.h589_x - cfg.h589_w / 2 - 1.0) warns.push("屏幕窗左端超出H589主板左缘");
+  if (cfg.scr_wall < 0.8) warns.push("屏幕区域壁厚过薄 (<0.8mm)");
+  if (cfg.include_sma_hole && cfg.sma_z + cfg.sma_dia/2 > innerTopZ - 1.2) warns.push("SMA孔过高");
+  if (cfg.include_sma_hole && cfg.sma_z - cfg.sma_dia/2 < seatZ + 1.2) warns.push("SMA孔过低");
+  if (cfg.include_led_hole) {
+    const ledR = cfg.led_dia / 2;
+    const usbcLocalZ = (glassTopZ - cfg.usbc_offset_z) - seatZ;
+    const ledLocalZ = usbcLocalZ + cfg.led_dz;
+    if (ledLocalZ - ledR < 0.8 || ledLocalZ + ledR > innerTopZ - seatZ - 0.8) {
+      warns.push("LED指示灯孔超出侧壁高度范围");
+    }
+    if (Math.abs(cfg.led_dy) < cfg.usbc_w / 2 + ledR + 0.8 && Math.abs(cfg.led_dz) < cfg.usbc_h / 2 + ledR + 0.8) {
+      warns.push("指示灯孔与Type-C孔过近");
+    }
+  }
+  parts.forEach((p, i) => {
+    const b = getBounds(p.w, p.d, p.h, p.x, p.y, p.z);
+    const topLimit = p.maxZLimit !== undefined ? p.maxZLimit : inner.maxZ;
+    if (b.minX < inner.minX - 0.05 || b.maxX > inner.maxX + 0.05 || b.minY < inner.minY - 0.05 || b.maxY > inner.maxY + 0.05 || b.minZ < inner.minZ - 0.05 || b.maxZ > topLimit + 0.05) {
+      warns.push(`${p.name} 超出内腔`);
+    }
+    for (let j = i + 1; j < parts.length; j++) {
+      if (boxesOverlap(b, getBounds(parts[j].w, parts[j].d, parts[j].h, parts[j].x, parts[j].y, parts[j].z))) {
+        warns.push(`${p.name} 与 ${parts[j].name} 碰撞`);
+      }
+    }
+  });
+  return warns;
+}
+
+function rebuildScene() {
+  scene.remove(modelGroup);
+  modelGroup = new THREE.Group();
+  const W = cfg.box_w, D = cfg.box_d, H = cfg.box_h, wall = cfg.wall, splitZ = cfg.split_z, R = cfg.corner_r;
+  const exitBtn = document.getElementById("btn-exit-test");
+  if (exitBtn) exitBtn.style.display = activeTestPreview ? "inline-block" : "none";
+
+  if (activeTestPreview) {
+    const meta = TEST_PIECES[activeTestPreview];
+    const testGrp = buildTestPiece(activeTestPreview);
+    modelGroup.add(testGrp);
+    document.getElementById("hud-box").textContent = `测试片模式 · ${meta.label} (已平贴热床 Z=0，可直接导出 STL)`;
+    const sb = document.getElementById("status-bar");
+    sb.className = "status-ok";
+    sb.textContent = `🧪 测试片预览：${meta.desc}（已同步当前面板全部尺寸公差）`;
+    scene.add(modelGroup);
+    return;
+  }
+
+  const glassMargin = Number(cfg.scr_to_usbc).toFixed(1);
+  const scrWallDisp = Number(cfg.scr_wall).toFixed(1);
+  document.getElementById("hud-box").textContent = `RID Detect · ${W} × ${D} × ${H} mm (屏区壁厚 ${scrWallDisp}mm · 屏末到C口 ${glassMargin}mm)`;
+
+  if (cfg.show_back) modelGroup.add(buildBackCover(W, D, splitZ, wall, R));
+  if (cfg.show_front) {
+    const front = buildFrontChassis(W, D, H, splitZ, wall, R);
+    front.position.z = cfg.explode;
+    modelGroup.add(front);
+  }
+  if (cfg.show_parts) {
+    const parts = buildDetailedParts(W, D, H, wall);
+    // 爆炸图下，装在前主壳里的器件随前壳一起上抬，电池留在后底盖里，结构归属一目了然！
+    parts.children.forEach(ch => {
+      if (!ch.userData || !ch.userData.isBackPart) ch.position.z += cfg.explode;
+    });
+    modelGroup.add(parts);
+  }
+
+  const warns = checkInterference(W, D, H, wall);
+  const sb = document.getElementById("status-bar");
+  if (warns.length === 0) {
+    sb.className = "status-ok";
+    sb.textContent = "✅ v6 倒装校验通过：全器件+电池均装前壳 · 后盖纯顶紧护板 · 0悬空";
+  } else {
+    sb.className = "status-warn";
+    sb.textContent = "⚠️ " + warns.slice(0, 2).join("；") + (warns.length > 2 ? ` 等${warns.length}项` : "");
+  }
+  scene.add(modelGroup);
+}
+
+function setView(mode) {
+  activeTestPreview = null;
+  controls.target.set(0, 0, cfg.box_h / 2);
+  if (mode === "solder") {
+    // 模拟你把前主壳倒放在桌面，H589/M800/GPS/开关装入后焊盘朝天的真实视野
+    cfg.show_front = true; cfg.show_back = false; cfg.show_parts = true; cfg.show_cradles = true;
+    cfg.front_opacity = 0.92; cfg.explode = 0;
+    buildUI(); rebuildScene();
+    camera.position.set(15, -65, -140);
+  } else if (mode === "front_only") {
+    cfg.show_front = true; cfg.show_back = false; cfg.show_parts = false; cfg.show_cradles = true;
+    cfg.front_opacity = 0.92; cfg.explode = 0;
+    buildUI(); rebuildScene();
+    camera.position.set(35, -75, -145);
+  } else if (mode === "back_only") {
+    cfg.show_front = false; cfg.show_back = true; cfg.show_parts = false; cfg.show_cradles = true;
+    buildUI(); rebuildScene();
+    camera.position.set(35, -75, 140);
+  } else {
+    cfg.show_front = true; cfg.show_back = true; cfg.show_parts = true; cfg.front_opacity = 0.78;
+    if (mode === "iso")  { cfg.explode = 22; camera.position.set(118, -138, 120); }
+    if (mode === "sma")  { cfg.explode = 0;  camera.position.set(cfg.sma_x, 165, cfg.sma_z + 15); }
+    if (mode === "usbc") { cfg.explode = 0;  camera.position.set(165, cfg.h589_y, cfg.box_h / 2); }
+    buildUI(); rebuildScene();
+  }
+  controls.update();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 2600);
+}
+function resetDefaults() {
+  Object.assign(cfg, DEFAULT_CFG);
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  buildUI(); rebuildScene();
+  showToast("已恢复默认参数并清除本地保存记录");
+}
+function saveParams() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    showToast("✅ 当前全部参数已保存（刷新或重开网页自动加载）");
+  } catch (e) {
+    showToast("⚠️ 浏览器存储不可用，请改用「导出 JSON」备份");
+  }
+}
+function downloadConfig() {
+  const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "riddetect_shell_v6.json"; a.click();
+  showToast("已下载 riddetect_shell_v6.json");
+}
+function importConfigFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = fillLegacyScrToUsbc(JSON.parse(String(reader.result || "{}")));
+      if (parsed && typeof parsed === "object") {
+        Object.assign(cfg, DEFAULT_CFG, parsed);
+        buildUI(); rebuildScene();
+        showToast("✅ 已导入参数 JSON 配置");
+      }
+    } catch (e) {
+      showToast("⚠️ JSON 文件格式有误");
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+
+function groupToBinarySTL(rootGroup, headerLabel) {
+  rootGroup.updateMatrixWorld(true);
+  const tris = [];
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
+  const cb = new THREE.Vector3(), ab = new THREE.Vector3();
+
+  function collect(obj) {
+    if (obj.userData && obj.userData.noExport) return;
+    if (obj.isMesh && obj.geometry) {
+      const geo = obj.geometry;
+      const pos = geo.attributes.position;
+      if (pos) {
+        const index = geo.index;
+        const m = obj.matrixWorld;
+        const count = index ? index.count : pos.count;
+        for (let i = 0; i < count; i += 3) {
+          const i0 = index ? index.getX(i)     : i;
+          const i1 = index ? index.getX(i + 1) : i + 1;
+          const i2 = index ? index.getX(i + 2) : i + 2;
+          vA.fromBufferAttribute(pos, i0).applyMatrix4(m);
+          vB.fromBufferAttribute(pos, i1).applyMatrix4(m);
+          vC.fromBufferAttribute(pos, i2).applyMatrix4(m);
+          cb.subVectors(vC, vB);
+          ab.subVectors(vA, vB);
+          cb.cross(ab).normalize();
+          tris.push(
+            cb.x, cb.y, cb.z,
+            vA.x, vA.y, vA.z,
+            vB.x, vB.y, vB.z,
+            vC.x, vC.y, vC.z
+          );
+        }
+      }
+    }
+    if (obj.children) obj.children.forEach(collect);
+  }
+  collect(rootGroup);
+
+  const triCount = tris.length / 12;
+  let minZ = Infinity;
+  for (let i = 0; i < tris.length; i += 12) {
+    if (tris[i + 5] < minZ) minZ = tris[i + 5];
+    if (tris[i + 8] < minZ) minZ = tris[i + 8];
+    if (tris[i + 11] < minZ) minZ = tris[i + 11];
+  }
+  if (!Number.isFinite(minZ)) minZ = 0;
+  for (let i = 0; i < tris.length; i += 12) {
+    tris[i + 5] -= minZ;
+    tris[i + 8] -= minZ;
+    tris[i + 11] -= minZ;
+  }
+
+  const buf = new ArrayBuffer(84 + triCount * 50);
+  const view = new DataView(buf);
+  for (let i = 0; i < Math.min(headerLabel.length, 80); i++) {
+    view.setUint8(i, headerLabel.charCodeAt(i) & 0x7f);
+  }
+  view.setUint32(80, triCount, true);
+  let off = 84;
+  for (let i = 0; i < tris.length; i += 12) {
+    for (let k = 0; k < 12; k++) {
+      view.setFloat32(off, tris[i + k], true);
+      off += 4;
+    }
+    view.setUint16(off, 0, true);
+    off += 2;
+  }
+  return { buf, triCount };
+}
+
+function exportShellSTL(part) {
+  const W = cfg.box_w, D = cfg.box_d, H = cfg.box_h, wall = cfg.wall, splitZ = cfg.split_z, R = cfg.corner_r;
+  const prevCradles = cfg.show_cradles;
+  const prevPillars = cfg.show_back_pillars;
+  cfg.show_cradles = true;
+  cfg.show_back_pillars = true;
+  let grp, filename;
+  if (part === "back") {
+    grp = buildBackCover(W, D, splitZ, wall, R);
+    filename = `riddetect_back_v6_${W}x${D}.stl`;
+  } else {
+    const frontRaw = buildFrontChassis(W, D, H, splitZ, wall, R);
+    // 前主壳倒扣 180° 让正面板紧贴热床 Z=0，所有侧壁与内部卡槽朝上生长，0 悬空！
+    const wrapper = new THREE.Group();
+    frontRaw.rotation.x = Math.PI;
+    frontRaw.position.z = H;
+    wrapper.add(frontRaw);
+    grp = wrapper;
+    filename = `riddetect_front_v6_${W}x${D}.stl`;
+  }
+  cfg.show_cradles = prevCradles;
+  cfg.show_back_pillars = prevPillars;
+
+  const { buf, triCount } = groupToBinarySTL(grp, "RID Detect v6 Assembly-First STL");
+  const blob = new Blob([buf], { type: "application/octet-stream" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  showToast(`已导出 ${filename} (${triCount} 三角面)`);
+}
+
+// ================== 4. 5分钟省料实测片生成器（实时读取 cfg 公差与开孔） ==================
+const TEST_PIECES = {
+  screen_usbc: {
+    label: "1. 屏幕圆角 + Type-C 孔 + LED",
+    desc: "验证 H589 黑玻璃R角、屏幕区域 1.5mm 壁厚、右边距与侧壁 Type-C 插头及 LED 孔位置。",
+    paramsHint: "「器件与开孔」→ H589 屏幕 & Type-C / LED 指示灯",
+    cam: [48, -58, 56]
+  },
+  switch_led: {
+    label: "2. 开关穿孔 + 底座卡槽",
+    desc: "验证自锁开关中段穿孔阻尼、底座左右卡条与 1.75mm 耗材导光孔。",
+    paramsHint: "「器件与开孔」→ 自锁开关尺寸 & 穿孔",
+    cam: [28, -34, 34]
+  },
+  sma_hex: {
+    label: "3. SMA 天线孔 + 六角卡槽",
+    desc: "同层向垂直打印验证 SMA 圆孔、六角防转沉槽与天线螺纹长度。",
+    paramsHint: "「器件与开孔」→ SMA 天线孔 & 六角卡槽",
+    cam: [26, -32, 26]
+  },
+  screw_lip: {
+    label: "4. M2.5 螺柱 + 企口止口对拼",
+    desc: "前壳螺柱与后盖止口双片对扣，实测自攻丝锁紧力度与止口间隙。",
+    paramsHint: "「壳体与视图」→ 螺丝过孔/底孔半径、企口间隙",
+    cam: [34, -44, 38]
+  },
+  modules: {
+    label: "5. 蜂鸣器 / M800 / GPS 三槽尺",
+    desc: "底板自动跟随模块大小撑开，一次试装喇叭、GPS、M800 与出音孔。",
+    paramsHint: "「器件与开孔」→ 蜂鸣器/喇叭、M800/GPS、卡槽壁厚/公差",
+    cam: [46, -68, 66]
+  },
+  logo_plate: {
+    label: "6. RID Detect 刻字试打片",
+    desc: "2 分钟试打正面板 RID Detect 凹刻字距与字口清晰度。",
+    paramsHint: "「壳体与视图」→ 正面板 RID Detect 凹刻 Logo",
+    cam: [28, -42, 46]
+  }
+};
+
+function buildTestPiece(kind) {
+  const grp = new THREE.Group();
+  const W = cfg.box_w, wall = cfg.wall, tol = cfg.cradle_tol, cw = cfg.cradle_wall;
+  const colFront = 0xee6c4d;
+  const colBoss = 0xf59e0b;
+  const colBack = 0x10b981;
+
+  if (kind === "screen_usbc") {
+    // 倒扣平放测试片（Z=0 贴热床）：含完整屏幕窗、独立屏幕区壁厚 scr_wall (默认1.5mm)、真实「屏幕末端到Type-C口长度」+ 右侧壁 Type-C 口 + H589 卡条
+    const scrW = cfg.scr_win_w, scrD = cfg.scr_win_d, scrR = cfg.scr_win_r;
+    const scrWall = Math.max(0.6, cfg.scr_wall);
+    const rightMargin = Math.max(wall + 0.4, cfg.scr_to_usbc);
+    const pcbCenterFromRight = W / 2 - cfg.h589_x;
+    const minTwForPcb = pcbCenterFromRight + cfg.h589_w / 2 + tol + cw + 2.5;
+    const minTwForScr = rightMargin + scrW + 4.5;
+    const tw = Math.max(minTwForPcb, minTwForScr);
+    const td = scrD + 2 * (cw + tol + 3.2);
+    const cr = Math.min(cfg.corner_r, 4.5);
+
+    const pShape = roundedRectShape(tw, td, cr);
+    const scrCx = tw / 2 - rightMargin - scrW / 2;
+    pShape.holes.push(holeRectPath(scrW, scrD, scrR, scrCx, 0));
+    grp.add(extrude(pShape, scrWall, colFront, 1));
+
+    // 右侧壁 (+X) 保持常规外壳壁厚 wall，连带可调尺寸 Type-C 开孔与右下/左下 LED 指示灯孔
+    const usbcZ = cfg.glass_recess + cfg.usbc_offset_z;
+    const wallH = Math.max(12.5, usbcZ + cfg.usbc_h / 2 + 3.5);
+    const rLen = td - 2 * cr;
+    const rShape = new THREE.Shape();
+    rShape.moveTo(-rLen / 2, 0); rShape.lineTo(rLen / 2, 0);
+    rShape.lineTo(rLen / 2, wallH); rShape.lineTo(-rLen / 2, wallH); rShape.closePath();
+    rShape.holes.push(holeRectPath(cfg.usbc_w, cfg.usbc_h, cfg.usbc_r, 0, usbcZ));
+    if (cfg.include_led_hole) {
+      const ledTestZ = usbcZ - cfg.led_dz;
+      const ledTestY = -cfg.led_dy;
+      const ledR = cfg.led_dia / 2;
+      if (ledTestZ - ledR > 0.6 && ledTestZ + ledR < wallH - 0.6 && Math.abs(ledTestY) < rLen / 2 - 2.0) {
+        rShape.holes.push(holeCirclePath(ledR, ledTestY, ledTestZ));
+      }
+    }
+    const rMesh = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(rShape, { depth: wall, bevelEnabled: false, curveSegments: 16 }),
+      new THREE.MeshPhongMaterial({ color: colFront })
+    );
+    rMesh.rotation.order = "ZXY"; rMesh.rotation.x = Math.PI / 2; rMesh.rotation.z = Math.PI / 2;
+    rMesh.position.set(tw / 2 - wall, 0, 0);
+    grp.add(rMesh);
+
+    // 内侧 H589 上下夹持条（直接生根于 scrWall 顶面，无悬空，与主壳一致）
+    const pcbCx = tw / 2 - pcbCenterFromRight;
+    grp.add(buildCradleFrame(
+      pcbCx, 0, cfg.h589_w + 2 * tol, cfg.h589_d + 2 * tol,
+      scrWall, Math.max(scrWall + 5.0, wall + 5.0), cw, colBoss, 1,
+      { noRight: true }
+    ));
+  } else if (kind === "switch_led") {
+    // 32 × 28 mm 薄片：测试自锁开关 Ø7.3 孔、8×12 左右夹持卡槽 + 1.75mm 耗材导光柱试插孔
+    const pw = 34, pd = 28;
+    const s = roundedRectShape(pw, pd, 3.0);
+    s.holes.push(holeCirclePath(cfg.sw_collar_dia / 2, -4.0, 0));
+    s.holes.push(holeCirclePath(cfg.led_dia / 2, 10.0, 0));
+    grp.add(extrude(s, wall, colFront, 1));
+    grp.add(buildCradleFrame(
+      -4.0, 0, cfg.sw_w + 2 * tol, cfg.sw_d + 2 * tol,
+      wall, wall + cfg.sw_h, cw, colBoss, 1,
+      { noTop: true, noBot: true }
+    ));
+  } else if (kind === "sma_hex") {
+    // 与真实外壳完全同向垂直打印：20 × sma_wall_thick × 13 mm，自带底脚防倾倒
+    const bw = 20.0, bh = 13.0, holeZ = 7.0;
+    const smaR = cfg.sma_dia / 2;
+    const outerShape = new THREE.Shape();
+    outerShape.moveTo(-bw / 2, 0); outerShape.lineTo(bw / 2, 0);
+    outerShape.lineTo(bw / 2, bh); outerShape.lineTo(-bw / 2, bh); outerShape.closePath();
+    outerShape.holes.push(cfg.sma_d_flat ? holeDFlatCirclePath(smaR, cfg.sma_flat_w, 0, holeZ) : holeCirclePath(smaR, 0, holeZ));
+    const outerMesh = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(outerShape, { depth: wall, bevelEnabled: false, curveSegments: 24 }),
+      new THREE.MeshPhongMaterial({ color: colFront })
+    );
+    outerMesh.rotation.x = Math.PI / 2;
+    outerMesh.position.set(0, wall, 0);
+    grp.add(outerMesh);
+
+    const extraSma = Math.max(0.8, cfg.sma_wall_thick - wall);
+    const bossW = 15.0;
+    const bShape = new THREE.Shape();
+    bShape.moveTo(-bossW / 2, 0); bShape.lineTo(bossW / 2, 0);
+    bShape.lineTo(bossW / 2, bh); bShape.lineTo(-bossW / 2, bh); bShape.closePath();
+    bShape.holes.push(cfg.sma_hex_pocket ? holeHexPath(cfg.sma_hex_af, 0, holeZ) : holeCirclePath(smaR, 0, holeZ));
+    const bossMesh = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(bShape, { depth: extraSma, bevelEnabled: false, curveSegments: 24 }),
+      new THREE.MeshPhongMaterial({ color: colBoss })
+    );
+    bossMesh.rotation.x = Math.PI / 2;
+    bossMesh.position.set(0, 0, 0);
+    grp.add(bossMesh);
+    // 打印底板加固小裙边（防高宽比倾倒，不影响螺母穿入）
+    grp.add(makeSolidBox(bw, wall + extraSma + 4.0, 1.2, 0, wall / 2 - extraSma / 2, 0, colFront, 1, 0x0f172a));
+  } else if (kind === "screw_lip") {
+    // 双件并排测试片：左片(前壳角螺柱+外角壁) / 右片(后底盖过孔+企口止口条)
+    const size = 22.0, wallH = 11.0, backPlateH = cfg.back_plate_h, cornerIn = wall + 4.2;
+    // 左片：前壳角样本 (中心 X = -15)
+    const lx = -15.0;
+    const lBase = roundedRectShape(size, size, 3.0, lx, 0);
+    grp.add(extrude(lBase, wall, colFront, 1));
+    grp.add(makeSolidBox(size - 2.0, wall, wallH, lx, size / 2 - wall / 2, 0, colFront, 1, null));
+    grp.add(makeSolidBox(wall, size - 2.0, wallH, lx + size / 2 - wall / 2, 0, 0, colFront, 1, null));
+    const bs = new THREE.Shape(); bs.absarc(0, 0, 3.4, 0, Math.PI * 2, false);
+    bs.holes.push(holeCirclePath(cfg.boss_hole_r, 0, 0));
+    const bm = extrude(bs, wallH, 0x38bdf8, 1);
+    bm.position.set(lx + size / 2 - cornerIn, size / 2 - cornerIn, 0);
+    grp.add(bm);
+
+    // 右片：后底盖样本 (中心 X = +15)
+    const rx = 15.0;
+    const rBase = roundedRectShape(size, size, 3.0, rx, 0);
+    rBase.holes.push(holeCirclePath(cfg.screw_hole_r, rx + size / 2 - cornerIn, size / 2 - cornerIn));
+    grp.add(extrude(rBase, backPlateH, colBack, 1));
+    const lipThick = 1.6, lipH = 1.8, lipOffset = wall + cfg.lip_gap + lipThick / 2;
+    grp.add(makeSolidBox(10.0, lipThick, lipH, rx - 3.0, size / 2 - lipOffset, backPlateH, 0xfbbf24, 1, 0x0f172a));
+    grp.add(makeSolidBox(lipThick, 10.0, lipH, rx + size / 2 - lipOffset, -3.0, backPlateH, 0xfbbf24, 1, 0x0f172a));
+  } else if (kind === "modules") {
+    // M800ZG + GPS + MH-FMG喇叭(含3×3出音孔) 三合一卡槽省料测试片（随参数自动撑大底板与间距，绝不重叠出界）
+    const baseH = 1.6, gap = 5.0, pad = 2 * tol + 2 * cw;
+    const gpsOutW = cfg.gps_w + pad, gpsOutD = cfg.gps_d + 2 * tol + cw;
+    const buzOutW = cfg.buz_w + 2 * tol + cw, buzOutD = cfg.buz_d + pad;
+    const m800OutW = cfg.m800_w + 2 * tol + cw, m800OutD = cfg.m800_d + pad;
+
+    const leftColW = Math.max(gpsOutW, buzOutW);
+    const leftColH = gpsOutD + gap + buzOutD;
+    const contentW = leftColW + gap + m800OutW;
+    const contentH = Math.max(leftColH, m800OutD);
+    const bw = contentW + 8.0, bd = contentH + 8.0;
+
+    const leftCenterX = -contentW / 2 + leftColW / 2;
+    const gpsCx = leftCenterX, gpsCy = leftColH / 2 - gpsOutD / 2 - cw / 2;
+    const buzCx = leftCenterX + cw / 2, buzCy = -leftColH / 2 + buzOutD / 2;
+    const m800Cx = contentW / 2 - m800OutW / 2 - cw / 2, m800Cy = 0;
+
+    const plate = roundedRectShape(bw, bd, 4.0, 0, 0);
+    for (let ix = -1; ix <= 1; ix++) {
+      for (let iy = -1; iy <= 1; iy++) {
+        plate.holes.push(holeCirclePath(
+          cfg.buz_sound_r,
+          (buzCx + cfg.buz_sound_dx) + ix * cfg.buz_sound_pitch,
+          buzCy + iy * cfg.buz_sound_pitch
+        ));
+      }
+    }
+    grp.add(extrude(plate, baseH, colFront, 1));
+    const fenceD = Math.min(6.0, Math.max(3.0, cfg.cradle_depth));
+    grp.add(buildCradleFrame(gpsCx, gpsCy, cfg.gps_w + 2 * tol, cfg.gps_d + 2 * tol, baseH, baseH + 4.2, cw, colBoss, 1, { noBot: true }));
+    grp.add(buildCradleFrame(buzCx, buzCy, cfg.buz_w + 2 * tol, cfg.buz_d + 2 * tol, baseH, baseH + fenceD, cw, colBoss, 1, { noRight: true }));
+    grp.add(buildCradleFrame(m800Cx, m800Cy, cfg.m800_w + 2 * tol, cfg.m800_d + 2 * tol, baseH, baseH + fenceD, cw, colBoss, 1, { noLeft: true }));
+  } else if (kind === "logo_plate") {
+    // 2分钟 RID Detect 正面朝下 0.6mm 凹刻铭牌试打片（先朝上构建再翻转 Z=0 贴床，与前主壳完全一致）
+    const pw = Math.max(66, cfg.logo_w + 14.0), pd = 20.0;
+    const tmp = new THREE.Group();
+    addEngravedFrontPlate(
+      tmp,
+      () => roundedRectShape(pw, pd, 3.0),
+      0,
+      wall,
+      colFront,
+      1,
+      { include_logo: true, logo_w: cfg.logo_w, logo_x: 0, logo_y: 0, logo_depth: cfg.logo_depth }
+    );
+    tmp.rotation.x = Math.PI;
+    tmp.position.z = wall;
+    grp.add(tmp);
+  }
+
+  return grp;
+}
+
+function previewTestPiece(kind) {
+  activeTestPreview = kind;
+  const meta = TEST_PIECES[kind];
+  controls.target.set(0, 0, 4);
+  camera.position.set(...meta.cam);
+  buildUI(); rebuildScene();
+  controls.update();
+  showToast(`已切换预览：${meta.label}`);
+}
+
+function exitTestPreview() {
+  activeTestPreview = null;
+  setView("iso");
+}
+
+function exportTestSTL(kind) {
+  const meta = TEST_PIECES[kind];
+  const grp = buildTestPiece(kind);
+  const { buf, triCount } = groupToBinarySTL(grp, `RID Detect Test Coupon: ${kind}`);
+  const filename = `riddetect_test_${kind}.stl`;
+  const blob = new Blob([buf], { type: "application/octet-stream" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  showToast(`已导出 ${meta.label} (${filename}, ${triCount} 三角面)`);
+}
+
+function onResize() {
+  const w = vp.clientWidth, h = vp.clientHeight;
+  if (w > 0 && h > 0) { camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+}
+window.addEventListener("resize", onResize);
+
+buildUI(); rebuildScene(); onResize();
+(function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); })();
+</script>
+</body>
+</html>

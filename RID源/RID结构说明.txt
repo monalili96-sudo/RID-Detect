@@ -1,0 +1,17 @@
+rid-detector/
+├── firmware/              ← 固件源码（ESP32-S3, PlatformIO 工程）
+│   ├── src/                · 主程序 main.cpp / 屏幕UI ui.cpp / 双协议扫描 scanner.cpp
+│   │                        · F3411+GB46750 解码 / 存储 storage.cpp / 电量 battery.cpp
+│   │                        · 蜂鸣器 buzzer.cpp / 触控 ui_touch.cpp / 版本 config.h
+│   ├── include/ lib/       · 本地化库（U8g2 中文字体等）
+│   └── platformio.ini      · 构建配置（H589 / T-Display S3）
+├── miniprogram/           ← 微信小程序源码（地图/记录/我的/白名单 全部页面）
+├── docs/
+│   ├── 产品说明书-V1.md    ← 产品说明书（含抗虚警设计章节）
+│   ├── FIRMWARE-CHANGELOG.md   ← 固件版本历史（v0.5 → V0.9.4(3) 共 14 版）
+│   └── MINIPROGRAM-CHANGELOG.md ← 小程序版本历史（0.4.0 → 0.6.2(6)）
+├── firmware-release/      ← 最新发布包（merged.bin + 批量烧录/校时/写SN 工具）
+├── 3d-shell/              ← 3D 外壳模型与修改脚本（STL/OpenSCAD）
+├── scripts/               ← 辅助脚本
+├── README.md              ← 项目总览
+└── TODO-LIST.md           ← 待办清单（30 已完成 / 12 待办）

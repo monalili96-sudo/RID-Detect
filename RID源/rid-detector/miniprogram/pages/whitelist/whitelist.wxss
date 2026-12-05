@@ -1,0 +1,45 @@
+/* pages/whitelist/whitelist.wxss */
+.page { padding: 24rpx; }
+
+.card {
+  background: var(--color-background-secondary, #fff);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+.card-title { font-size: 30rpx; font-weight: 500; margin-bottom: 12rpx; }
+.tip { font-size: 24rpx; color: #888; margin-bottom: 16rpx; line-height: 1.6; }
+
+.add-row { display: flex; gap: 16rpx; }
+.add-input {
+  flex: 1;
+  border: 1rpx solid #ddd;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  font-size: 26rpx;
+}
+.add-btn {
+  padding: 0 36rpx;
+  background: #0F6E56;
+  color: #fff;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+}
+
+.wl-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #eee;
+}
+.wl-item:last-child { border-bottom: none; }
+.wl-info { display: flex; flex-direction: column; gap: 4rpx; }
+.wl-sn { font-size: 26rpx; font-family: monospace; }
+.wl-model { font-size: 22rpx; color: #0F6E56; }
+.wl-note { font-size: 22rpx; color: #999; }
+.wl-del { font-size: 24rpx; color: #E24B4A; padding: 8rpx 16rpx; }
+
+.empty { text-align: center; color: #999; font-size: 26rpx; padding: 60rpx 0; }

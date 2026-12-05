@@ -1,0 +1,24 @@
+<!-- pages/whitelist/whitelist.wxml - 白名单管理 -->
+<view class="page">
+  <view class="card">
+    <view class="card-title">白名单无人机</view>
+    <view class="add-row">
+      <input class="add-input" placeholder="输入 SN 序列号加入白名单" value="{{inputSn}}" bindinput="onInput" confirm-type="done" bindconfirm="onAdd" />
+      <view class="add-btn" bindtap="onAdd">添加</view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{list.length > 0}}">
+    <view class="card-title">白名单列表 ({{list.length}}/50)</view>
+    <view wx:for="{{list}}" wx:key="sn" class="wl-item">
+      <view class="wl-info">
+        <text class="wl-sn">{{item.sn}}</text>
+        <text class="wl-model" wx:if="{{item.model}}">{{item.model}}</text>
+        <text class="wl-note" wx:if="{{item.note}}">{{item.note}}</text>
+      </view>
+      <view class="wl-del" data-sn="{{item.sn}}" bindtap="onRemove">移除</view>
+    </view>
+  </view>
+
+  <view wx:else class="empty">暂无白名单，输入 SN 添加</view>
+</view>

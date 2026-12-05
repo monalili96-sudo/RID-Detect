@@ -1,0 +1,120 @@
+<!-- pages/mine/mine.wxml -->
+<view class="page">
+
+  <!-- 设备连接卡片 -->
+  <view class="card">
+    <view class="card-title">
+      设备连接
+      <text class="status {{connected ? 'ok' : ''}}">{{connected ? '● 已连接' : '○ 未连接'}}</text>
+    </view>
+
+    <button wx:if="{{!connected}}" class="btn primary" bindtap="startSearch">搜索 RID 设备</button>
+
+    <!-- 搜索结果 -->
+    <view wx:if="{{devices.length > 0}}" class="dev-list">
+      <view wx:for="{{devices}}" wx:key="deviceId" class="dev-item" bindtap="connectDevice" data-id="{{item.deviceId}}">
+        <text class="dev-name">{{item.name}}</text>
+        <text class="dev-rssi">{{item.rssi}}dBm</text>
+      </view>
+    </view>
+
+    <!-- 已连接: 设备信息 -->
+    <view wx:if="{{connected}}">
+      <view class="row"><text class="row-label">序列号</text><text class="row-value">{{deviceSerial}}</text></view>
+      <view class="row">
+        <text class="row-label">备注名</text>
+        <input class="row-input" value="{{noteName}}" placeholder="给设备起个名字" bindinput="onNoteInput" />
+        <text class="save-btn" bindtap="saveNote">保存</text>
+      </view>
+      <button class="btn danger" bindtap="disconnect">断开连接</button>
+    </view>
+  </view>
+
+  <!-- 用户卡片 -->
+  <view class="card user-card">
+    <view class="avatar">{{userInfo ? userInfo.nickName[0] : 'R'}}</view>
+    <view class="user-info">
+      <text class="nick">{{userInfo ? userInfo.nickName : '未登录(本地)'}}</text>
+      <text class="desc">账号系统开发中, 当前仅本地使用</text>
+    </view>
+    <button class="mini-btn" wx:if="{{!userInfo}}" bindtap="onLogin">登录</button>
+    <button class="mini-btn plain" wx:else bindtap="onLogout">退出</button>
+  </view>
+
+  <!-- 侦测设备位置 -->
+  <view class="card">
+    <view class="card-title">侦测设备位置</view>
+    <view class="row" wx:if="{{deviceLoc}}">
+      <text class="row-label">当前设置</text>
+      <text class="row-value">{{deviceLoc.latitude.toFixed(6)}}, {{deviceLoc.longitude.toFixed(6)}}</text>
+    </view>
+    <view class="row" wx:else>
+      <text class="row-label">未设置</text>
+      <text class="row-value">默认使用手机位置</text>
+    </view>
+    <view class="btn-row">
+      <button class="btn primary" bindtap="onSetDeviceLoc">地图选点设置</button>
+      <button class="btn" wx:if="{{deviceLoc}}" bindtap="onClearDeviceLoc">清除</button>
+    </view>
+  </view>
+
+  <!-- 防区设置 -->
+  <view class="card">
+    <view class="card-title">防区设置</view>
+    <view class="row">
+      <text class="row-label">启用防区</text>
+      <view class="toggle-btn {{zoneEnabled ? 'on' : ''}}" bindtap="onZoneToggle">{{zoneEnabled ? '已开启' : '已关闭'}}</view>
+    </view>
+    <view wx:if="{{zoneEnabled}}">
+      <view class="row">
+        <text class="row-label">防区半径</text>
+        <text class="row-value zone-val">{{zoneRadius}}m</text>
+      </view>
+      <slider
+        class="zone-slider"
+        min="300" max="1000" step="50" value="{{zoneRadius}}"
+        activeColor="#0F6E56" backgroundColor="#E8E8E5"
+        block-size="24"
+        bindchange="onZoneSlider"
+        bindchanging="onZoneSlider"
+      />
+    </view>
+  </view>
+
+  <!-- 白名单 -->
+  <view class="card">
+    <view class="card-title">白名单无人机</view>
+    <view class="row" bindtap="onOpenWhitelist">
+      <text class="row-label">管理白名单</text>
+      <text class="row-value">{{wlCount > 0 ? wlCount + ' 架' : '未添加'}}</text>
+    </view>
+  </view>
+
+  <!-- 提示音开关 -->
+  <view class="card">
+    <view class="card-title">告警设置</view>
+    <view class="row">
+      <text class="row-label">超高提示音</text>
+      <view class="toggle-btn {{alertSound ? 'on' : ''}}" bindtap="onAlertSoundToggle">{{alertSound ? '已开启' : '已关闭'}}</view>
+    </view>
+  </view>
+
+  <!-- 关于 -->
+  <view class="card">
+    <view class="card-title">关于</view>
+    <view class="row" bindtap="onVersionTap">
+      <text class="row-label">版本</text>
+      <text class="row-value">v{{version}}</text>
+    </view>
+    <view class="row"><text class="row-label">开发者</text><text class="row-value">李雨辰</text></view>
+    <view class="row"><text class="row-label">说明</text><text class="row-value">RID 随身侦测 · 微信小程序</text></view>
+  </view>
+
+  <!-- 彩蛋: 全屏烟花(canvas 常驻, 用遮罩显示/隐藏) + 3秒后无人点击弹出艺术字 -->
+  <view class="fw-mask {{showFireworks ? 'fw-on' : ''}}" bindtap="closeFireworks">
+    <canvas type="2d" id="fwCanvas" class="fw-canvas"></canvas>
+    <view class="fw-title {{showFwTitle ? 'fw-title-on' : ''}}">
+      <text class="fw-title-main">潮鹰NO.1</text>
+    </view>
+  </view>
+</view>

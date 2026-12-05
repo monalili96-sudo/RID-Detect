@@ -1,0 +1,125 @@
+/* pages/record-detail/record-detail.wxss */
+.page {
+  padding: 24rpx;
+}
+
+.notfound {
+  text-align: center;
+  color: #B4B2A9;
+  font-size: 28rpx;
+  padding: 200rpx 40rpx;
+}
+
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #EAF3DE;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.banner.hot {
+  background: #FCEBEB;
+}
+
+.banner-model {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #2C2C2A;
+}
+
+.banner.hot .banner-model {
+  color: #A32D2D;
+}
+
+.banner-tag {
+  font-size: 24rpx;
+  color: #E24B4A;
+  font-weight: 500;
+}
+
+.banner-tag.ok {
+  color: #0F6E56;
+}
+
+/* 白名单切换按钮 */
+.wl-btn {
+  margin-bottom: 24rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #0F6E56;
+  border: 2rpx solid #0F6E56;
+  border-radius: 12rpx;
+  padding: 18rpx 0;
+  background: #FFFFFF;
+}
+.wl-btn.on {
+  color: #FFFFFF;
+  background: #0F6E56;
+}
+
+/* SN 行: 值 + 复制按钮 */
+.value-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1;
+  min-width: 0;
+}
+.value-wrap .value {
+  text-align: right;
+}
+.copy-btn {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 22rpx;
+  color: #0F6E56;
+  border: 1rpx solid #0F6E56;
+  border-radius: 8rpx;
+  padding: 4rpx 16rpx;
+  background: #FFFFFF;
+}
+
+.group-title {
+  font-size: 24rpx;
+  color: #888780;
+  margin: 20rpx 8rpx 10rpx;
+}
+
+.group {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 8rpx 24rpx;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #F5F5F5;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.label {
+  font-size: 26rpx;
+  color: #888780;
+  flex-shrink: 0;
+  margin-right: 24rpx;
+}
+
+.value {
+  font-size: 26rpx;
+  color: #2C2C2A;
+  text-align: right;
+  word-break: break-all;
+}
+
+.value.mono {
+  font-family: Menlo, Consolas, monospace;
+}

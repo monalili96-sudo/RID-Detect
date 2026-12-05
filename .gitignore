@@ -1,0 +1,27 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/ipch/
+
+# Build & Package Caches
+**/build/
+**/.gradle/
+**/.pio/
+**/node_modules/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Local machine & sensitive overrides
+findrid-android/local.properties
+.env
+*.env
+*.keystore
+*.jks
+
+# Large distributables / temporary archives (upload via GitHub Releases instead)
+*.apk
+*.zip
+*.7z
