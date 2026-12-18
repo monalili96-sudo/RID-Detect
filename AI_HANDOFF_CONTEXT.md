@@ -36,7 +36,8 @@
 | `cloud-rid-api/` | **腾讯云 CloudBase 后端源码** | `index.js`（Node.js 事件函数 + HTTP 访问服务，调用 PostgreSQL `/rpc/*` 函数） |
 | `gcp-rid-server/` | **GCP 备用中继服务端** | `server.py`（零依赖 Python3 + SQLite WAL）、`deploy_findrid.py`、`test_server.py`、`make_installer.py` |
 | `3d-shell-preview/` | **3D 打印外壳交互设计器 v6** | `index.html`（含离线 Three.js + STL 一键导出 + 省料测试片导出）；最新默认参数已由实测与 Gemini 校验定稿（2026-12-02） |
-| `docs/` | **图表与实物参考资料** | 含整机接线线路图 `rid_detect_wiring_diagram.png/.md`、Logo 预览 `rid_detect_logo_preview.png/.md` 及 `hardware_refs/` 10 张硬件实物参考图 |
+| `docs/` | **图表与实物参考资料** | 含 V1 实物对照接线线路图 `rid_detect_wiring_diagram.png/.md`、Logo 预览 `rid_detect_logo_preview.png/.md` 及 `hardware_refs/` 10 张硬件实物参考图 |
+| `v2-carrier-design/` | **V2 二代免焊载板设计包（最新硬件路线）** | 含 `V2-HARDWARE-SPEC.md`、`v2_layout_preview.png`、`BOM_JLCPCB_V2.csv`、`NETLIST_V2.md`（`WROOM-1U` 直贴 + `M280` 2.8" 竖屏 + `M800ZG` 直插 + `5000mAh` 免焊端子） |
 | `RID源/` 与 `RID源.7z` | **老版第一代参考工程（只读参考）** | 包含老版纯蓝牙固件 `V0.9.4(3)`、微信小程序 `0.6.2(6)`、`产品说明书-V1.md`、历史外壳脚本 `3d-shell/` 及固件/小程序 Changelog |
 | `新版RID​.mp4` / `新版RID​2.mp4` | **对标产品参考视频** | 本次复刻项目对标的硬件外观、屏幕 UI 与 App 交互参考视频 |
 
@@ -83,6 +84,15 @@
 ### 阶段六：硬件接线精简与线路图绘制（2026-12-01 ～ 2026-12-02）
 1. 明确最简接线策略：**蜂鸣器可按需保留（GPIO1），M800ZG RST (GPIO11) 作为保留可选脚可不接（4 线即可跑通串口）**，电池确认**无插头、仅红黑两根裸线**。
 2. 绘制整机高对比矢量接线线路图 `docs/rid_detect_wiring_diagram.png` 与防短路焊接步骤说明 `docs/rid_detect_wiring_diagram.md`。
+
+### 阶段七：V1 排针核对重构与 V2 免焊载板架构定型（2026-12-09 ～ 2026-12-19）
+1. **V1 接线图实物化升级（2026-12-09）**：对照 `LILYGO T-Display-S3` 官方背面图重绘 `docs/rid_detect_wiring_diagram.png`，明确 `P2` 在左、`P1` 在右、跳过 `NC`/禁接 `+5V`、底部左侧 2P 白色电池座极性防反接。
+2. **V1 手焊痛点复盘与产品路线切换**：剪除 `H589` 预焊排针后人工飞线焊接失败率高、效率低，且原 `H589` 原生触屏体验差、无原生外置天线直连；决定转向 **V2 免飞线一体化载板方案**（`85%` 单兵手持看屏+联动 App，`15%` 固定站/车载多节点）。
+3. **V2 核心方案定型与资料输出（`v2-carrier-design/`）**：
+   - 主控升级为乐鑫原厂 **`ESP32-S3-WROOM-1U-N16R8`** 裸模组（嘉立创 SMT 直贴，原生 `IPEX-1` 外置天线座，免改 `0Ω` 电阻，无 `AMS1117` 压差痛点）；
+   - 屏幕升级为 **`M280-240320-RGB-8-V1.0` 2.8 寸 IPS 无触摸竖屏**（`51.00 × 81.20 mm`，4×M3 `45.00 × 75.20 mm`，`J1 1×8P` 穿透直插载板背面排母）+ 3 颗物理侧按键；
+   - 复用库存：3 块实测 **`68.0 × 55.0 × 9.0 mm`** 裸线 `5000mAh` 电池（载板并联 `KF250-2P` 免焊弹簧端子 + `PH2.0-2P` 备用座）、2 块 `M800ZG`（确认上排 `8P` 有效 + 下排右下 `4P` 调试避空槽，单排直插无公差干涉）；
+   - 输出 [V2-HARDWARE-SPEC.md](v2-carrier-design/V2-HARDWARE-SPEC.md)、[v2_layout_preview.png](v2-carrier-design/v2_layout_preview.png)、[BOM_JLCPCB_V2.csv](v2-carrier-design/BOM_JLCPCB_V2.csv)、[NETLIST_V2.md](v2-carrier-design/NETLIST_V2.md)（形态 ① `82 × 145 × 27 mm` 首选，通用载板 `74 × 82 mm` 未来可无缝迁入形态 ② 方宽盒；单 `Type-C` 直出载板左侧边保持全机 0 飞线）。
 
 ---
 

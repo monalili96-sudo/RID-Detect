@@ -16,7 +16,8 @@
 - `cloud-rid-api/` — 腾讯云 CloudBase 云函数源码
 - `gcp-rid-server/` — Google Cloud (GCP) Python3 + SQLite 备用中继服务与部署脚本
 - `3d-shell-preview/` — 3D 打印外壳交互设计器 v6 (`index.html`) 与 STL 导出
-- `docs/` — 整机接线线路图、Logo 视觉稿与硬件实物参考图
+- `docs/` — V1 实物对照整机接线线路图、Logo 视觉稿与硬件实物参考图
+- `v2-carrier-design/` — **V2 二代免焊掌机一体化载板设计包**（`V2-HARDWARE-SPEC.md`、`v2_layout_preview.png`、`BOM_JLCPCB_V2.csv`、`NETLIST_V2.md`）
 - `RID源/` — 一代纯本地蓝牙 + 微信小程序参考工程（只读参考）
 
 ---

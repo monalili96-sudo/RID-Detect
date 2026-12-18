@@ -1,0 +1,29 @@
+Comment,Designator,Footprint,LCSC Part #,Notes
+ESP32-S3-WROOM-1U-N16R8,U1,ESP32-S3-WROOM-1U,C3013946,乐鑫原厂 16MB Flash + 8MB PSRAM + 原生 IPEX-1 外置天线座（无板载天线）
+ETA6003Q3Q,U2,QFN-16_3x3mm,C5455585,独立硬件配置 2.5A 开关路径管理充电 IC（无需 I2C）；画图核对立创官方符号与 RSET 阻值
+SY8089AAAC,U3,SOT-23-5,C78988,高效 2A 同步降压 DC-DC（替代 AMS1117；反馈公式 Vout=0.6*(1+R1/R2) 设为 3.3V）
+USBLC6-2SC6,U4,SOT-23-6,C7519,USB D+/D- 与 VBUS ESD 静电保护阵列
+2N7002,Q1,SOT-23,C65189,N-MOS 驱动板载有源蜂鸣器（可选代换 JSCJ C8545）
+SS34,D1,SMA,C8678,3A 40V 肖特基防反/续流二极管（视需要作蜂鸣器或防倒灌保护）
+470uF 6.3V Tantalum,C_BULK,TAJD_7343,C7229,D 壳钽电容紧贴 M800ZG VIN 吸收集肤/2A 发射脉冲（可选经济款 C123270）
+2.2uH Power Inductor,L1,SMD_4x4mm,C135262,SY8089AAAC 输出滤波电感（4x4mm 屏蔽电感 SMNR4020-2.2UH）
+2.2uH Power Inductor,L2,SMD_4x4mm,C135262,ETA6003Q3Q 开关电感（确认饱和电流 >=3A，或按 Datasheet 选 1uH~2.2uH）
+TYPE-C-31-M-12,J_USB,USB-C-SMD-16P,C165948,16P 贴片 Type-C 母座（位于载板左侧边，兼快充+原生 USB 直刷）
+B2B-PH-SM4-TB,J_BAT2,PH2.0-2P-SMD,C160352,JST PH2.0 2P 防呆插座（并联备用，供后续批量带插头新电池）
+KF250-3.5-2P-1,J_BAT1,KF250-3.5-2P,C475154,3.5mm 间距 2P 免焊接线端子（直夹手头 3 块裸线 5000mAh 电池；下单核对是否为弹簧款或螺丝款）
+2.54-1x8P Female Header,J_LCD,HDR-F-2.54_1x8,C27438,背面焊接；正面 M280 屏针穿透载板直插
+2.54-1x8P Female Header,J_M800,HDR-F-2.54_1x8,C27438,背面焊接；单排插接 M800ZG 上排 8 针（旁切 13x5mm 避空槽避让下排 4P 调试针）
+5.1k 0603 1%,R_CC1 R_CC2,R_0603,,从基础库选取（Type-C CC1/CC2 下拉电阻，兼容 C-to-C 快充线）
+100k 0603 1%,R_ADC1 R_ADC2 R_FB2,R_0603,,从基础库选取（电池 1/2 分压采样 + SY8089 下分压）
+453k 0603 1%,R_FB1,R_0603,,从基础库选取（SY8089 上分压，0.6*(1+453/100)=3.318V）
+10k 0603 1%,R_EN R_K1 R_K2 R_K3,R_0603,,从基础库选取（EN 与 K1~K3 按键上拉）
+1k 0603 1%,R_LED R_MRST R_GATE,R_0603,,从基础库选取（LED 限流 / M800 RST 串联保护 / Q1 栅极电阻）
+22uF 10V 0805 X5R,C_IN C_OUT C_SYS,C_0805,,从基础库选取（SY8089 输入输出与 3V3 / VSYS 滤波，每处 1~2 颗）
+10uF 10V 0603 X5R,C_U2IN C_BAT,C_0603,,从基础库选取（ETA6003 输入与电池端滤波）
+100nF 16V 0603 X7R,C_DEC*,C_0603,,从基础库选取（ESP32/M800/按键防抖/ADC 滤波去耦）
+1uF 16V 0603 X7R,C_EN,C_0603,,从基础库选取（ESP32 EN 上电延时电容）
+Slide Switch >=3A,SW_PWR,SMD/TH-Slide,,立创商城选 >=3A 大电流侧拨总开关，置载板右侧壁
+Side Tactile Switch,SW1 SW2 SW3,SMD-Side-Tact,,立创商城选 3 颗侧按轻触键（K1 翻页 / K2 静音 / K3 同步）
+SMD Tactile Switch,SW_BOOT SW_RST,SMD-3x4mm,,载板背面备用（首烧/救砖用）
+Active Buzzer 3.3V/5V,BZ1,SMD-9x5.5mm,,有源贴片蜂鸣器（高分贝型）
+LED Blue/RG 0603,LED_STAT LED_CHG,LED_0603,,基础库选取状态蓝灯 + 充电指示灯

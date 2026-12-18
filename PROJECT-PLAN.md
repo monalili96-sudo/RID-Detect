@@ -17,9 +17,9 @@
 
 ## 2. 当前已完成资产
 
-1. **老版可复用源码解析**：[RID源/rid-detector](file:///d:/新款RID/RID源/rid-detector)（`V0.9.4(3)` 固件中 F3411+GB46750 解码、抗虚警校验、PMC 机型库、电池滤波、SN 体系可直接复用）。
-2. **3D 外壳交互微调预览器 v4**：[3d-shell-preview/index.html](file:///d:/新款RID/3d-shell-preview/index.html)（含底壳/顶盖零悬空分体卡槽、走线豁口、SMA 3mm 加厚整圆孔、H589 端头 Boot/IO14 双按键、四角 M2.5 沉头孔方案；待 5000mAh 电池到货实测厚度后微调生成最终 STL）。
-3. **硬件联调验证固件**：[m800zg-test](file:///d:/新款RID/m800zg-test)（`GPIO12/13` 自动双波特率探测 + 屏幕实时展示 4G/GPS 状态 + USB 串口 AT 透传）。
+1. **老版可复用源码解析**：[RID源/rid-detector](RID源/rid-detector)（`V0.9.4(3)` 固件中 F3411+GB46750 解码、抗虚警校验、PMC 机型库、电池滤波、SN 体系可直接复用）。
+2. **3D 外壳交互微调预览器 v4**：[3d-shell-preview/index.html](3d-shell-preview/index.html)（含底壳/顶盖零悬空分体卡槽、走线豁口、SMA 3mm 加厚整圆孔、H589 端头 Boot/IO14 双按键、四角 M2.5 沉头孔方案；待 5000mAh 电池到货实测厚度后微调生成最终 STL）。
+3. **硬件联调验证固件**：[m800zg-test](m800zg-test)（`GPIO12/13` 自动双波特率探测 + 屏幕实时展示 4G/GPS 状态 + USB 串口 AT 透传）。
 
 ---
 
