@@ -1,7 +1,9 @@
-// CST816 触控实现 (mjdonders/CST816_TouchLib)
-// 引脚: SDA=18, SCL=17, INT=16, RST=21 (T-Display S3 默认)
+// CST816 触控实现 (仅 V1 H589 启用; V2-CoreBoard 使用实体按键 K1/K2, 零触控依赖)
 #include "ui_touch.h"
+#include "config.h"
 #include <Arduino.h>
+
+#if UI_HAS_TOUCH
 #include <Wire.h>
 #include <CST816_TouchLib.h>
 
@@ -55,3 +57,7 @@ int uiTouchPoll() {
     default: return UI_NONE;
   }
 }
+#else
+void uiTouchInit() {}
+int  uiTouchPoll() { return UI_NONE; }
+#endif

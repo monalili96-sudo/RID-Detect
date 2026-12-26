@@ -8,16 +8,19 @@
 
 ## 目录导航
 
-- [AI_HANDOFF_CONTEXT.md](AI_HANDOFF_CONTEXT.md) — **完整开发历程（2026-11-25 ~ 2026-12-05）、硬件接线规范、系统架构与 AI 上下文交接总文档**
+- [AI_HANDOFF_CONTEXT.md](AI_HANDOFF_CONTEXT.md) — **完整开发历程（2026-11-25 ~ 2026-12-26）、V1/V2 硬件接线规范、系统架构与 AI 上下文交接总文档**
 - [PROJECT-PLAN.md](PROJECT-PLAN.md) — 早期规划与 BOM 参考
-- `firmware-4g/` — 主力 ESP32-S3 (`H589`) + `M800ZG` 4G+GPS 侦测固件 (`V1.0.0-4G`)
+- `firmware-4g/` — 双硬件目标 4G+GPS 侦测固件：
+  - `env:esp32s3-v2` (**V2.0.0-4G 主力**): `ESP32-S3-N16R8` 核心板 + `M280` 2.8" IPS 竖屏 (`240×320`) + `K1/K2` 实体按键 + 双状态灯 + `MLT-8530` 无源蜂鸣器 + `M800ZG`
+  - `env:t-display-s3` (`V1.0.0-4G`): `LILYGO T-Display-S3 (H589)` + `M800ZG`
 - `m800zg-test/` — 硬件串口与 4G/GPS 联调测试固件
 - `findrid-android/` — Android Jetpack Compose 客户端源码 (`com.findrid.app`)
 - `cloud-rid-api/` — 腾讯云 CloudBase 云函数源码
 - `gcp-rid-server/` — Google Cloud (GCP) Python3 + SQLite 备用中继服务与部署脚本
-- `3d-shell-preview/` — 3D 打印外壳交互设计器 v6 (`index.html`) 与 STL 导出
+- `v2-carrier-design/` — **V2 二代载板最终可下单设计包**（`RID-Detect-V2-CoreBoard_最终可下单版.epro2`、`BOM_JLCPCB_V2_CoreBoard.csv`、`NETLIST_V2_CoreBoard.md`、潮鹰科技矢量/透明 Logo 与整机效果图）
+- `v2-3d-shell/` — **V2 掌机 3D 打印外壳 v2.2 生产包**（`RID-Detect-V2-Front.stl/.step`、`RID-Detect-V2-Back.stl/.step`，整套体积 `61.65 cm³` 命中嘉立创免费区间、0 干涉验证 + CadQuery 生成脚本）
+- `3d-shell-preview/` — V2 3D 爆炸视图交互预览 (`v2-handheld.html`) 及 V1 外壳设计器 v6 (`index.html`)
 - `docs/` — V1 实物对照整机接线线路图、Logo 视觉稿与硬件实物参考图
-- `v2-carrier-design/` — **V2 二代免焊掌机一体化载板设计包**（`V2-HARDWARE-SPEC.md`、`v2_layout_preview.png`、`BOM_JLCPCB_V2.csv`、`NETLIST_V2.md`）
 - `RID源/` — 一代纯本地蓝牙 + 微信小程序参考工程（只读参考）
 
 ---

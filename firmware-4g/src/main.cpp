@@ -178,7 +178,7 @@ void switchPhase(Phase p) {
 void setup() {
   Serial.begin(115200);
   delay(300);
-  Serial.println("\n=== RID 侦测验证机 ===");
+  Serial.printf("\n=== %s %s%s (%s) ===\n", FW_DEVELOPER, FW_VERSION, FW_BUILD_TAG, FW_MODEL_ID);
 
   bleUartInit();
   bleUartSetCmdHandler(onBleCmd);
@@ -186,9 +186,11 @@ void setup() {
   storageInit();   // LittleFS 挂载 + 载入历史记录
   snInit();        // 设备序列号 NVS 加载(打印当前 SN)
 
-  uiInit();   // 屏幕 + 触控
-  // 深睡唤醒后必须释放 GPIO0 的 hold(否则 BOOT 键保持锁定状态, 翻页/唤醒会失灵)
+  uiInit();   // 屏幕 + 按键/触控 + 蜂鸣器 + 状态灯
+#ifndef RID_HW_V2
+  // V1 H589 深睡唤醒后必须释放 GPIO0 的 hold(否则 BOOT 键保持锁定状态, 翻页/唤醒会失灵)
   gpio_hold_dis(GPIO_NUM_0);
+#endif
   batteryInit();   // 电池电压 ADC
   modemInit();     // 启动 M800ZG 4G + GPS 后台任务(Core 0)
 

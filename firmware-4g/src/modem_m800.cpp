@@ -498,11 +498,23 @@ static void modemTask(void* arg) {
 
     uint32_t now = millis();
 
-    // 1. 确保串口握手
+  // 1. 确保串口握手 (V2 支持连续失败 3 轮后硬复位 M800ZG)
     if (!st.uartOk) {
       probeBaud(st);
       updateSnap(st);
       if (!st.uartOk) {
+#ifdef RID_HW_V2
+        static int s_probeFails = 0;
+        if (++s_probeFails >= 3) {
+          s_probeFails = 0;
+          Serial.println("[4G] 串口握手连续失败，脉冲复位 M800ZG...");
+          pinMode(M800_RST_PIN, OUTPUT);
+          digitalWrite(M800_RST_PIN, LOW);
+          vTaskDelay(pdMS_TO_TICKS(250));
+          pinMode(M800_RST_PIN, INPUT);   // 释放高阻，由模组内部上拉
+          vTaskDelay(pdMS_TO_TICKS(2500));
+        }
+#endif
         vTaskDelay(pdMS_TO_TICKS(3000));
         continue;
       }
@@ -783,6 +795,10 @@ static void modemTask(void* arg) {
 }
 
 void modemInit() {
+#ifdef RID_HW_V2
+  // 释放 M800_RST (GPIO16) 为高阻输入, 防止上电误拉低复位脚
+  pinMode(M800_RST_PIN, INPUT);
+#endif
   Preferences p;
   p.begin("cloud", true);
   String u = p.getString("url", "");

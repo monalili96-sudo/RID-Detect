@@ -5,19 +5,30 @@
 #include <Arduino.h>
 
 #if BUZZER_ENABLE
-static const int BUZZER_CH = 8;
+static const int BUZZER_CH = 4;   // 避开 UI 背光 LEDC 通道 0
 
 struct Tone { int freq; int ms; };
 
+#if BUZZER_ACTIVE_HIGH
 static const Tone s_dingdong[] = { {1200, 140}, {0, 80}, {700, 220} };
 static const Tone s_alarm[] = {
   {900, 220}, {0, 140}, {900, 220}, {0, 140}, {900, 220}, {0, 380}
 };
+static const Tone s_click[] = { {1000, 35} };
+#else
+// V2 MLT-8530 谐振频点 2700Hz: 在谐振峰附近发声最洪亮省电
+static const Tone s_dingdong[] = { {2700, 110}, {0, 60}, {2200, 160} };
+static const Tone s_alarm[] = {
+  {2700, 180}, {0, 100}, {2700, 180}, {0, 100}, {2700, 180}, {0, 320}
+};
+static const Tone s_click[] = { {2700, 30} };
+#endif
 
 static const Tone* s_seq = nullptr;
 static int s_seqLen = 0;
 static int s_idx = -1;
 static uint32_t s_toneStart = 0;
+static bool s_muted = false;
 
 static void applyTone(int freq) {
 #if BUZZER_ACTIVE_HIGH
@@ -25,10 +36,8 @@ static void applyTone(int freq) {
 #else
   if (freq <= 0) {
     ledcWrite(BUZZER_CH, 0);
-    digitalWrite(BUZZER_PIN, LOW);
   } else {
-    ledcChangeFrequency(BUZZER_CH, (uint32_t)freq, 8);
-    ledcWrite(BUZZER_CH, 128);
+    ledcWriteTone(BUZZER_CH, (double)freq);
   }
 #endif
 }
@@ -37,14 +46,14 @@ void buzzerInit() {
   pinMode(BUZZER_PIN, OUTPUT);
   digitalWrite(BUZZER_PIN, LOW);
 #if !BUZZER_ACTIVE_HIGH
-  ledcSetup(BUZZER_CH, 1000, 8);
+  ledcSetup(BUZZER_CH, 2700, 8);
   ledcAttachPin(BUZZER_PIN, BUZZER_CH);
   ledcWrite(BUZZER_CH, 0);
 #endif
 }
 
 static void playSeq(const Tone* seq, int len) {
-  if (s_idx >= 0 || len <= 0) return;
+  if (s_muted || s_idx >= 0 || len <= 0) return;
   s_seq = seq;
   s_seqLen = len;
   s_idx = 0;
@@ -59,6 +68,25 @@ void buzzerDingDong() {
 void buzzerAlarm() {
   playSeq(s_alarm, (int)(sizeof(s_alarm) / sizeof(Tone)));
 }
+
+void buzzerClick() {
+  if (s_muted) return;
+  s_seq = s_click;
+  s_seqLen = 1;
+  s_idx = 0;
+  s_toneStart = millis();
+  applyTone(s_seq[0].freq);
+}
+
+void buzzerSetMuted(bool muted) {
+  s_muted = muted;
+  if (muted) {
+    applyTone(0);
+    s_idx = -1;
+  }
+}
+
+bool buzzerIsMuted() { return s_muted; }
 
 bool buzzerBusy() { return s_idx >= 0; }
 
@@ -80,6 +108,9 @@ void buzzerUpdate() {
 void buzzerInit() {}
 void buzzerDingDong() {}
 void buzzerAlarm() {}
+void buzzerClick() {}
+void buzzerSetMuted(bool) {}
+bool buzzerIsMuted() { return false; }
 void buzzerUpdate() {}
 bool buzzerBusy() { return false; }
 #endif

@@ -1,6 +1,6 @@
 # RID Detect（原 FindRID）4G + GPS 无人机远程识别侦测器 · 完整上下文与开发历程交接文档
 
-> **用途说明**：本文档专为跨 AI / 跨会话无缝交接上下文而编写，汇总了项目定位、目录结构、硬件定型与接线规范、主备双云及 App 架构、3D 打印外壳 v6 定型参数，以及自 `2026-11-25` 起至 `2026-12-05` 的完整研发历程与当前待办。
+> **用途说明**：本文档专为跨 AI / 跨会话无缝交接上下文而编写，汇总了项目定位、目录结构、硬件定型与接线规范、主备双云及 App 架构、V1/V2 3D 打印外壳定型参数，以及自 `2026-11-25` 起至 `2026-12-26` 的完整研发历程与当前待办。
 
 ---
 
@@ -28,16 +28,17 @@
 |---|---|---|
 | `AI_HANDOFF_CONTEXT.md` | **本交接文档** | 项目总览、架构、开发历程与给接手 AI 的上下文索引 |
 | `PROJECT-PLAN.md` | **早期阶段规划（2026-11-25）** | 记录初版 BOM 选型与阶段划分，部分细节已在后续迭代更新，以本文档与各源码为准 |
-| `firmware-4g/` | **主力 4G+GPS 侦测器固件** | `V1.0.0-4G`，基于 `H589` + `M800ZG`，FreeRTOS Core 0 运行 4G/GNSS，Core 1 运行射频扫描与 UI |
+| `firmware-4g/` | **双目标 4G+GPS 侦测器固件** | `env:esp32s3-v2`（**V2.0.0-4G 主力**：ESP32-S3-N16R8 + M280 2.8" 竖屏 + 双键双灯 + MLT-8530 + M800ZG）与 `env:t-display-s3`（V1.0.0-4G H589），双目标零警告编译通过 |
 | `m800zg-test/` | **硬件串口联调测试固件** | 用于裸机验证 `H589` ↔ `M800ZG` 串口通信（115200/9600 自动探测）、SIM/CSQ/REG 与 GPS 搜星 |
 | `findrid-android/` | **Android 端源码工程** | `com.findrid.app` (`v1.0.0`)，应用显示名 `RID Detect`；支持 BLE 直连 + 主备双云自动切换 + 绑定过滤 + TTS 播报 |
 | `RID-Detect-v1.0.0-debug.apk` | **最新 Android APK（2026-11-29）** | 品牌更名 `RID Detect` 并集成主备双云与 BLE 下发配置后的最新测试安装包 |
 | `FindRID-v1.0.0-debug.apk` | 历史测试 APK（更名前） | 早期更名前生成的安装包，保留作对照 |
 | `cloud-rid-api/` | **腾讯云 CloudBase 后端源码** | `index.js`（Node.js 事件函数 + HTTP 访问服务，调用 PostgreSQL `/rpc/*` 函数） |
 | `gcp-rid-server/` | **GCP 备用中继服务端** | `server.py`（零依赖 Python3 + SQLite WAL）、`deploy_findrid.py`、`test_server.py`、`make_installer.py` |
-| `3d-shell-preview/` | **3D 打印外壳交互设计器 v6** | `index.html`（含离线 Three.js + STL 一键导出 + 省料测试片导出）；最新默认参数已由实测与 Gemini 校验定稿（2026-12-02） |
+| `v2-carrier-design/` | **V2 二代载板最终可下单设计包** | 含最终已下单 2 层核心板载板 `RID-Detect-V2-CoreBoard_最终可下单版.epro2`、`BOM_JLCPCB_V2_CoreBoard.csv`、`NETLIST_V2_CoreBoard.md`、潮鹰科技透明 Logo 及早期 `WROOM-1U` 直贴方案对照 |
+| `v2-3d-shell/` | **V2 掌机 3D 打印外壳 v2.2 生产包** | 含 `RID-Detect-V2-Front.stl/.step`（`21.02 cm³`）与 `RID-Detect-V2-Back.stl/.step`（`40.64 cm³`），整套 `61.65 cm³` 命中嘉立创免费区间、0 干涉验证 + CadQuery 生成/渲染脚本 |
+| `3d-shell-preview/` | **3D 外壳交互预览器** | 含 V2 爆炸视图离线交互预览 `v2-handheld.html` 与 V1 外壳设计器 v6 `index.html` |
 | `docs/` | **图表与实物参考资料** | 含 V1 实物对照接线线路图 `rid_detect_wiring_diagram.png/.md`、Logo 预览 `rid_detect_logo_preview.png/.md` 及 `hardware_refs/` 10 张硬件实物参考图 |
-| `v2-carrier-design/` | **V2 二代免焊载板设计包（最新硬件路线）** | 含 `V2-HARDWARE-SPEC.md`、`v2_layout_preview.png`、`BOM_JLCPCB_V2.csv`、`NETLIST_V2.md`（`WROOM-1U` 直贴 + `M280` 2.8" 竖屏 + `M800ZG` 直插 + `5000mAh` 免焊端子） |
 | `RID源/` 与 `RID源.7z` | **老版第一代参考工程（只读参考）** | 包含老版纯蓝牙固件 `V0.9.4(3)`、微信小程序 `0.6.2(6)`、`产品说明书-V1.md`、历史外壳脚本 `3d-shell/` 及固件/小程序 Changelog |
 | `新版RID​.mp4` / `新版RID​2.mp4` | **对标产品参考视频** | 本次复刻项目对标的硬件外观、屏幕 UI 与 App 交互参考视频 |
 
@@ -93,6 +94,18 @@
    - 屏幕升级为 **`M280-240320-RGB-8-V1.0` 2.8 寸 IPS 无触摸竖屏**（`51.00 × 81.20 mm`，4×M3 `45.00 × 75.20 mm`，`J1 1×8P` 穿透直插载板背面排母）+ 3 颗物理侧按键；
    - 复用库存：3 块实测 **`68.0 × 55.0 × 9.0 mm`** 裸线 `5000mAh` 电池（载板并联 `KF250-2P` 免焊弹簧端子 + `PH2.0-2P` 备用座）、2 块 `M800ZG`（确认上排 `8P` 有效 + 下排右下 `4P` 调试避空槽，单排直插无公差干涉）；
    - 输出 [V2-HARDWARE-SPEC.md](v2-carrier-design/V2-HARDWARE-SPEC.md)、[v2_layout_preview.png](v2-carrier-design/v2_layout_preview.png)、[BOM_JLCPCB_V2.csv](v2-carrier-design/BOM_JLCPCB_V2.csv)、[NETLIST_V2.md](v2-carrier-design/NETLIST_V2.md)（形态 ① `82 × 145 × 27 mm` 首选，通用载板 `74 × 82 mm` 未来可无缝迁入形态 ② 方宽盒；单 `Type-C` 直出载板左侧边保持全机 0 飞线）。
+
+### 阶段八：V2-CoreBoard 省钱版定型下单、3D 外壳 v2.2 与 V2 固件编译落地（2026-12-23 ～ 2026-12-26）
+1. **低成本 2 层载板定型与嘉立创下单（`RID-Detect-V2-CoreBoard_最终可下单版.epro2`）**：
+   - 将 4 层板 + `WROOM-1U` 直贴方案优化为 **2 层 `74.0 × 98.0 mm` 经济型单面 SMT 载板**，背面通过双排 `2.54mm 1×22P` 排母直插成品 `ESP32-S3-N16R8` 核心板；供电采用 `TP4056` 1A 线性充电 + `D3/Q3` 负载路径分享 + `SY8089` 3.33V 降压，取消昂贵扩展库器件并集成潮鹰科技正反丝印 Logo。
+   - 已在嘉立创完成 PCB + TOP 单面 SMT 贴片下单付款（¥112.55，`U2 TP4056` 与 4 颗 LED 极性已实物 3D 复核无误），其余插件与物料（`L1`、`BZ1 MLT-8530`、`7×7` 6P 开关及键帽、`1×8P`/`1×22P` 排母、`CN1 KF250-3.5-2P`、`470uF` 电容、`M280-240320-RGB-8-V1.0` 屏幕、`ESP32-S3-N16R8` 核心板、2.4G 外置天线与 4G FPC 天线）全部采购完成（仅余 `M3×25mm` 螺丝待补）。
+2. **V2 3D 打印外壳 v2.2 建模与 0 干涉验证（`v2-3d-shell/`）**：
+   - 使用 CadQuery 生成水密单实体前壳 `RID-Detect-V2-Front.stl/.step`（`79.40 × 99.80 × 17.40 mm`，`21.02 cm³`）与后壳 `RID-Detect-V2-Back.stl/.step`（`79.40 × 99.80 × 29.40 mm`，`40.64 cm³`），整套 `61.65 cm³` 完整落入嘉立创免费打样区间（`≤100mm` 且 `≤70 cm³`）。
+   - 经 OpenCASCADE 3D 布尔碰撞审计，16 个物理器件及电池 `+0.5mm` 鼓包余量与前后壳接缝均为 **`0.00 mm³` 干涉**；同步生成离线交互爆炸图 `3d-shell-preview/v2-handheld.html`，并已上传嘉立创 3D 打印核价验证。
+3. **V2 固件 `env:esp32s3-v2` 实现与双目标编译验证（`firmware-4g/`）**：
+   - 新增 PlatformIO 环境 `[env:esp32s3-v2]`（`espressif32@6.9.0`，16MB Flash `default_16MB.csv`，`qio_opi`，`-DRID_HW_V2=1`），精准对齐最终载板引脚：LCD 4 线 SPI (`DC=9, CS=10, MOSI=11, SCK=12, BLK=13, RST=14`)、`M800ZG` (`TX=17, RX=18, RST=16` 支持连续失败硬复位)、`K1(PAGE)=4`、`K2(MUTE)=5`、`LED_K1(白)=6`、`LED_K2(红)=15`、`BZ1(MLT-8530 2.7kHz 无源 PWM)=7`、`BAT_ADC=1`（并修复 `batteryPercent` 低压无符号下溢隐患）。
+   - 完成 `240×320` 竖屏 3 页 UI（待机雷达+4G/GPS 卡片、无人机目标详情+超限闪烁横幅、设备/4G/GPS 诊断页）、K1/K2 短长按交互与双状态灯非阻塞状态机；新增 `scripts/fix_map_path.py` 根治 Windows 中文路径链接器 `.map` 报错。
+   - 双目标验证全部通过：`esp32s3-v2`（RAM `19.8%` / Flash `24.3%`，0 报错 0 警告）与 `t-display-s3`（RAM `20.4%` / Flash `24.7%`，0 报错零回归）。
 
 ---
 
@@ -185,17 +198,16 @@
 ### 已完成
 - [x] 老版源码拆解与 F3411/GB46750 协议复用规划
 - [x] `m800zg-test` 串口/4G/GPS 联调测试固件
-- [x] `firmware-4g` 主固件（WiFi+BLE 分时扫描 + M800ZG 4G HTTP + GPS + 主备双云切换 + BLE 下发 `cloudcfg` + `RID Detect` 标识）
+- [x] `firmware-4g` 主固件双硬件目标支持：`env:esp32s3-v2`（V2.0.0-4G 2.8" 竖屏 + 双键双灯 + 2.7kHz 无源蜂鸣器 + M800ZG 硬复位）与 `env:t-display-s3`（V1.0.0-4G H589），双目标编译验证通过
 - [x] `findrid-android` Kotlin/Compose App（BLE + 双云自动故障转移 + 绑定过滤 + 地图/轨迹/TTS）及 APK 构建（`RID-Detect-v1.0.0-debug.apk`）
 - [x] CloudBase 主端对接与 GCP (`<YOUR_GCP_SERVER_IP>`) 备用中继部署上线
-- [x] `3d-shell-preview/index.html` v6 结构与省料测试片实测校准定稿
-- [x] 整机接线图与裸线电池焊接规范（`docs/rid_detect_wiring_diagram.png/.md`）
+- [x] V2-CoreBoard 2 层经济型载板定型与嘉立创 PCB+SMT 下单（`v2-carrier-design/RID-Detect-V2-CoreBoard_最终可下单版.epro2`）
+- [x] V2 掌机 3D 外壳 v2.2 生成、0 干涉验证与嘉立创 3D 打印核验（`v2-3d-shell/` + `3d-shell-preview/v2-handheld.html`）
+- [x] V1 整机接线图与裸线电池焊接规范（`docs/rid_detect_wiring_diagram.png/.md`）
 
 ### 待用户实操 / 后续推进
-- [ ] **硬件联调**：烧录 `m800zg-test` 与 `firmware-4g`，按 `docs/rid_detect_wiring_diagram.png` 完成 `H589` ↔ `M800ZG` ↔ 开关 ↔ 蜂鸣器 ↔ 裸线电池焊接并实测 4G 注册与 GPS 定位。
-- [ ] **外接 2.4G 天线（可选）**：用户对改焊 `H589` 背面 `0Ω` 射频电阻持保留态度，视实测拉距需求决定。
-- [ ] **5000mAh 电池到货定型**：实测电池真实长宽高（尤其厚度 `bat_h`）后，在 `3d-shell-preview/index.html` 微调并导出最终前壳/后盖 `.stl` 打印装机。
-- [ ] **UI 细节落地**：如确认需微调 App 图标细节或 3D 凹刻 Logo 样式，参照 `docs/rid_detect_logo_preview.md` 实施。
+- [ ] **补购螺丝**：采购 `M3×25mm` 圆柱头内六角螺丝（10 颗装）与对应 4 颗螺母（供 V2 外壳前后盖紧固）。
+- [ ] **V2 到货手焊与整机联调**：载板与物料到货后，手焊 `L1`、`BZ1`、`C1`、`SW_PWR`、`K1/K2`、`J_LCD`、`J_M800`、`J_S3L/R`、`CN1`，双击 `firmware-4g/flash-v2.bat` 烧录 `esp32s3-v2` 并实测屏幕色序（若红蓝反转将 `platformio.ini` 的 `TFT_RGB` 改 `TFT_BGR`）、按键/双灯/蜂鸣器、4G 上报与 GPS 定位。
 
 ---
 
